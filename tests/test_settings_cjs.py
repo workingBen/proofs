@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "shared"))
+sys.path.insert(0, str(ROOT / "plugin" / "shared"))
 import settings  # noqa: E402
 
 NODE = shutil.which("node")
@@ -44,7 +44,7 @@ class Parity(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if not k.startswith("PROOFS_")}
         env.update(HOME=str(self.home), CLAUDE_CONFIG_DIR=str(self.home / ".claude"), **(environ or {}))
         py = {k: settings.get(k, cwd=self.proj, env=env, home=self.home) for k in (r["key"] for r in settings.load_table())}
-        r = subprocess.run([NODE, str(self.tmp / "probe.cjs"), str(ROOT / "shared" / "settings.cjs")],
+        r = subprocess.run([NODE, str(self.tmp / "probe.cjs"), str(ROOT / "plugin" / "shared" / "settings.cjs")],
                            cwd=self.proj, env=env, capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         return py, json.loads(r.stdout)
@@ -83,7 +83,7 @@ class Parity(unittest.TestCase):
                  "  try { return { ok: true, value: s.validate(row.key, t) }; }"
                  "  catch (e) { if (!(e instanceof s.SettingError)) throw e; return { ok: false, error: e.message }; } });"
                  "process.stdout.write(JSON.stringify(out));")
-        r = subprocess.run([NODE, "-e", probe, str(ROOT / "shared" / "settings.cjs"), json.dumps(tries)],
+        r = subprocess.run([NODE, "-e", probe, str(ROOT / "plugin" / "shared" / "settings.cjs"), json.dumps(tries)],
                            capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         js = json.loads(r.stdout)
@@ -110,7 +110,7 @@ class Parity(unittest.TestCase):
         env = dict(os.environ, HOME=str(self.home), CLAUDE_CONFIG_DIR=str(self.home / ".claude"))
         probe = ("const s = require(process.argv[1]); try { s.get('PROOFS_PORT'); } catch (e) {"
                  " process.stdout.write(String(e instanceof s.SettingsFileError) + ' ' + e.message); }")
-        r = subprocess.run([NODE, "-e", probe, str(ROOT / "shared" / "settings.cjs")],
+        r = subprocess.run([NODE, "-e", probe, str(ROOT / "plugin" / "shared" / "settings.cjs")],
                            cwd=self.proj, env=env, capture_output=True, text=True, timeout=60)
         self.assertTrue(r.stdout.startswith("true "), r.stdout + r.stderr)
         self.assertNotIn("\n", r.stdout)
@@ -121,7 +121,7 @@ class Parity(unittest.TestCase):
                  "(async () => { await launchChromium(chromium, { PROOFS_BROWSER_CHANNEL: 'auto' });"
                  " await launchChromium(chromium, { PROOFS_BROWSER_CHANNEL: 'msedge' });"
                  " process.stdout.write(JSON.stringify(calls)); })();")
-        r = subprocess.run([NODE, "-e", probe, str(ROOT / "shared" / "review_page" / "launch.cjs")],
+        r = subprocess.run([NODE, "-e", probe, str(ROOT / "plugin" / "shared" / "review_page" / "launch.cjs")],
                            capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(json.loads(r.stdout), [None, "msedge"])
@@ -131,7 +131,7 @@ class Parity(unittest.TestCase):
         with self.assertRaises(settings.SettingError):
             settings.get("PROOFS_PORT", cwd=self.proj, home=self.home, env={"CLAUDE_CONFIG_DIR": str(self.home / ".claude")})
         env = dict(os.environ, HOME=str(self.home), CLAUDE_CONFIG_DIR=str(self.home / ".claude"))
-        r = subprocess.run([NODE, "-e", "require(process.argv[1]).get('PROOFS_PORT')", str(ROOT / "shared" / "settings.cjs")],
+        r = subprocess.run([NODE, "-e", "require(process.argv[1]).get('PROOFS_PORT')", str(ROOT / "plugin" / "shared" / "settings.cjs")],
                            cwd=self.proj, env=env, capture_output=True, text=True, timeout=60)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("not valid JSON", r.stderr)

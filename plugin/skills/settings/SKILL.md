@@ -4,7 +4,7 @@ version: 1.0.0
 allowed-tools:
   - Read(/${CLAUDE_PLUGIN_ROOT}/**)
   - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/shared/review_page/review_page.py *)
-description: Use when the user wants to see or change Proofs settings ("open Proofs settings", "change the port", "turn on the spelling check") on a page with real controls, a save bar and Send to Claude. Writes only PROOFS_ keys in a settings file, never permissions. Differs from questions, which asks decisions, not options.
+description: "Use when the user wants to see or change Proofs settings (\"open Proofs settings\", \"change the port\", \"turn on the spelling check\") on a page with real controls, a save bar and Send to Claude. Writes only PROOFS_ keys in a settings file, never permissions. Differs from questions, which asks decisions, not options."
 ---
 
 # Settings

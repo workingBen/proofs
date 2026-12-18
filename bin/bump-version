@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Bump the plugin version in .claude-plugin/plugin.json when shipped files change.
+"""Bump the plugin version in plugin/.claude-plugin/plugin.json when shipped files change.
 
 `claude plugin update` compares only that version string, so a merged skill change
 without a plugin bump never reaches anyone who already has proofs installed.
 
 Run by the pre-commit and pre-merge-commit hooks (bin/install-hooks). It looks at
 everything staged on this branch since it left the base (origin/main when it exists,
-else HEAD). If any shipped path changed (skills/, shared/, reference/, hooks/), the
+else HEAD). If any shipped path changed (plugin/skills/, plugin/shared/, plugin/reference/, plugin/hooks/), the
 plugin version must be newer than the base's: one level per the largest skill bump
 on the branch (a new skill counts as minor; non-skill files as patch). It writes the
 new version and stages plugin.json, so the bump rides in the commit being made.
@@ -24,8 +24,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-SHIPPED = ("skills/", "shared/", "reference/", "hooks/")
-MANIFEST = ".claude-plugin/plugin.json"
+SHIPPED = ("plugin/skills/", "plugin/shared/", "plugin/reference/", "plugin/hooks/")
+MANIFEST = "plugin/.claude-plugin/plugin.json"
 SEMVER = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 LEVELS = ("patch", "minor", "major")
 
@@ -53,7 +53,11 @@ def bump(v, level):
 
 def show(ref, path):
     """File text at ref (":" + path for the index), or None if it is not there."""
-    return git("show", "%s:%s" % (ref, path) if ref else ":" + path, check=False)
+    text = git("show", "%s:%s" % (ref, path) if ref else ":" + path, check=False)
+    if text is None and ref and path.startswith("plugin/"):
+        # A base from before the plugin/ move: look where the file used to live.
+        text = git("show", "%s:%s" % (ref, path[len("plugin/"):]), check=False)
+    return text
 
 
 def manifest_version(text):
@@ -101,7 +105,7 @@ def main(argv):
         return 0
     level = "patch"
     for path in changed:
-        if path.startswith("skills/") and path.endswith("/SKILL.md"):
+        if path.startswith("plugin/skills/") and path.endswith("/SKILL.md"):
             moved = skill_level(skill_version(show(fork, path)), skill_version(show(None, path)))
             if moved and LEVELS.index(moved) > LEVELS.index(level):
                 level = moved

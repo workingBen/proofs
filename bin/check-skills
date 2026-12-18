@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Check every skills/<name>/SKILL.md against the repo rules.
+"""Check every plugin/skills/<name>/SKILL.md against the repo rules.
 
 Each skill keeps its version in SKILL.md frontmatter and its history in
-skills/<name>/CHANGELOG.md, whose first entry must be that version. Page skills
+plugin/skills/<name>/CHANGELOG.md, whose first entry must be that version. Page skills
 carry a short "Where the page goes" pointer to reference/where-the-page-goes.md
 at the plugin root. Any ../../ path, and any reference/*.md path (relative to
 the skill's folder), that a SKILL.md names must exist, and a skill that uses
@@ -11,7 +11,7 @@ Every python3/node script call goes through an unquoted ${CLAUDE_PLUGIN_ROOT}/<p
 and is covered by a one-script Bash rule in allowed-tools (plus the Read rule), except
 the scripts in NEVER_PREAPPROVED, which keep prompting.
 
-Usage: check-skills [skills_dir]   (default: skills/ at the repo root)
+Usage: check-skills [skills_dir]   (default: plugin/skills/)
 Exit 1 on any problem.
 """
 import re
@@ -287,7 +287,7 @@ def check(path, names):
 
 
 def main():
-    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "skills"
+    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "plugin" / "skills"
     files = sorted(root.glob("*/SKILL.md")) if root.is_dir() else []
     if not files:
         print("check-skills: no skills found in %s" % root, file=sys.stderr)

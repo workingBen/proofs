@@ -20,7 +20,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
-RP = ROOT / "shared" / "review_page"
+RP = ROOT / "plugin" / "shared" / "review_page"
 BUILD = RP / "review_page.py"
 EXAMPLES = RP / "examples"
 NODE = shutil.which("node")
@@ -71,7 +71,7 @@ def project_with(values):
             os.chdir(old)
 
 
-IMAGE_DEFAULTS = {r["key"]: r["default"] for r in json.loads((Path(__file__).resolve().parent.parent / "shared" / "settings.json").read_text())}
+IMAGE_DEFAULTS = {r["key"]: r["default"] for r in json.loads((Path(__file__).resolve().parent.parent / "plugin" / "shared" / "settings.json").read_text())}
 
 
 class StackVariants(unittest.TestCase):
@@ -2600,7 +2600,7 @@ class RefineSmoke(unittest.TestCase):
     def test_shot_viewports_are_the_captures(self):
         r = subprocess.run([NODE, "-e", "const c = require(process.argv[1]); const f = require(process.argv[2]);"
                             "console.log(JSON.stringify([c.VIEWPORTS, f.SHOT_VIEWPORTS]))",
-                            str(ROOT / "skills" / "visual-qa" / "scripts" / "capture.cjs"), str(RP / "fidelity.cjs")],
+                            str(ROOT / "plugin" / "skills" / "visual-qa" / "scripts" / "capture.cjs"), str(RP / "fidelity.cjs")],
                            capture_output=True, text=True)
         cap, shot = json.loads(r.stdout)
         for vp in cap:
@@ -3975,14 +3975,14 @@ class NearCopy(unittest.TestCase):
             text = (ROOT / path).read_text()
             i = text.index(start)
             return re.sub(r"\s+", "", text[i:text.index(end, i)])
-        a = grab("skills/visual-qa/scripts/capture.cjs", "const kindOf", "const elementSel")
-        b = grab("shared/review_page/signature.cjs", "const kindOf", "const elementSel")
+        a = grab("plugin/skills/visual-qa/scripts/capture.cjs", "const kindOf", "const elementSel")
+        b = grab("plugin/shared/review_page/signature.cjs", "const kindOf", "const elementSel")
         self.assertEqual(a, b)
-        a = grab("skills/visual-qa/scripts/capture.cjs", "const elementSel", "// What an element")
-        b = grab("shared/review_page/signature.cjs", "const elementSel", "// What an element")
+        a = grab("plugin/skills/visual-qa/scripts/capture.cjs", "const elementSel", "// What an element")
+        b = grab("plugin/shared/review_page/signature.cjs", "const elementSel", "// What an element")
         self.assertEqual(a, b)
-        a = grab("skills/visual-qa/scripts/capture.cjs", "// Layout boxes:", "// End of layout boxes.")
-        b = grab("shared/review_page/signature.cjs", "// Layout boxes:", "// End of layout boxes.")
+        a = grab("plugin/skills/visual-qa/scripts/capture.cjs", "// Layout boxes:", "// End of layout boxes.")
+        b = grab("plugin/shared/review_page/signature.cjs", "// Layout boxes:", "// End of layout boxes.")
         self.assertEqual(a, b)
 
     def test_layout_list_from_a_new_capture_is_the_before_signature(self):

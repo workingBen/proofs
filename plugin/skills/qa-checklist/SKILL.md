@@ -4,7 +4,7 @@ version: 1.3.0
 allowed-tools:
   - Read(/${CLAUDE_PLUGIN_ROOT}/**)
   - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/shared/review_page/review_page.py *)
-description: Use when shipped work needs checks only the user can run — a real phone, production data, a service you cannot reach — as a PASS / FAIL / COULDN'T TEST list ordered by consequence, with its own export. Checks only: decisions go to questions, visual options to design-review, and working-log hosts the list on its session page.
+description: "Use when shipped work needs checks only the user can run — a real phone, production data, a service you cannot reach — as a PASS / FAIL / COULDN'T TEST list ordered by consequence, with its own export. Checks only: decisions go to questions, visual options to design-review, and working-log hosts the list on its session page."
 ---
 
 # QA Checklist

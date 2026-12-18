@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "proofs",
-      "source": "./",
+      "source": "./plugin",
       "description": "Claude Code skills that show their work: design reviews with real mockups, visual QA at three screen sizes, copy edits with a claims check, and decision pages you answer from your phone."
     }
   ]

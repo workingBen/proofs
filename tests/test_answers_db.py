@@ -13,7 +13,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RP = ROOT / "shared" / "review_page"
+RP = ROOT / "plugin" / "shared" / "review_page"
 BUILD = RP / "review_page.py"
 EXAMPLES = RP / "examples"
 sys.path.insert(0, str(RP))

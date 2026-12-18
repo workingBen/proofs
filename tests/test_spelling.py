@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "shared" / "review_page"))
+sys.path.insert(0, str(ROOT / "plugin" / "shared" / "review_page"))
 import review_page  # noqa: E402
 
 MARKER = re.compile(r"british-ok: ([a-z, ]+)")
@@ -14,14 +14,14 @@ MARKER = re.compile(r"british-ok: ([a-z, ]+)")
 class Shipped(unittest.TestCase):
     def files(self):
         for top in ("skills", "shared", "reference"):
-            for p in sorted((ROOT / top).rglob("*")):
+            for p in sorted((ROOT / "plugin" / top).rglob("*")):
                 if p.is_file() and "__pycache__" not in p.parts:
                     yield p
         yield ROOT / "README.md"
         yield ROOT / "evals" / "README.md"
 
     def test_shipped_text_is_american(self):
-        table = ROOT / "shared" / "review_page" / "review_page.py"
+        table = ROOT / "plugin" / "shared" / "review_page" / "review_page.py"
         found = []
         for p in self.files():
             try:

@@ -4,7 +4,7 @@ version: 1.6.0
 allowed-tools:
   - Read(/${CLAUDE_PLUGIN_ROOT}/**)
   - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/shared/review_page/review_page.py *)
-description: Use when the user hands you copy-edit feedback or proposed line edits for an article or page and wants to approve each change before the file is touched, or asks to go through copy together. Differs from design-review; this judges words and claims, with a standing compliance audit, not layout.
+description: "Use when the user hands you copy-edit feedback or proposed line edits for an article or page and wants to approve each change before the file is touched, or asks to go through copy together. Differs from design-review; this judges words and claims, with a standing compliance audit, not layout."
 ---
 
 # Article Copy-Edit Review Tool

@@ -4,7 +4,7 @@ version: 1.4.0
 allowed-tools:
   - Read(/${CLAUDE_PLUGIN_ROOT}/**)
   - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/shared/review_page/review_page.py *)
-description: Use when you need the user to answer or decide anything — one question or several piling up in chat, including decisions to answer later or from a phone — as real answer controls with a recommended pick and a copy-back export. On working-log's session page they still come from here, at the top. Checks: qa-checklist.
+description: "Use when you need the user to answer or decide anything — one question or several piling up in chat, including decisions to answer later or from a phone — as real answer controls with a recommended pick and a copy-back export. On working-log's session page they still come from here, at the top. Checks: qa-checklist."
 ---
 
 # Questions

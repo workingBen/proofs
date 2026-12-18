@@ -23,7 +23,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_answers_db import BUILD, TEXT_Q, build_example, build_spec, review_page  # noqa: E402
 from test_review_page import NODE, playwright_dir  # noqa: E402
 
-RP = Path(__file__).resolve().parent.parent / "shared" / "review_page"
+RP = Path(__file__).resolve().parent.parent / "plugin" / "shared" / "review_page"
 
 PURE = r"""
 const fs = require("fs");

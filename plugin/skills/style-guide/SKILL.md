@@ -4,7 +4,7 @@ version: 1.8.6
 allowed-tools:
   - Read(/${CLAUDE_PLUGIN_ROOT}/**)
   - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/shared/review_page/review_page.py *)
-description: Use when the user wants site-wide design rules settled (type scale, spacing, color, card style, disclaimer placement), names a rule, or points out the same inconsistency across many pages. Differs from design-review, which changes one page; this audits the whole site and records accepted rules in docs/style-guide.html.
+description: "Use when the user wants site-wide design rules settled (type scale, spacing, color, card style, disclaimer placement), names a rule, or points out the same inconsistency across many pages. Differs from design-review, which changes one page; this audits the whole site and records accepted rules in docs/style-guide.html."
 ---
 
 # Style Guide Tool

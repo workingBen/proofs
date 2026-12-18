@@ -19,9 +19,9 @@ from pathlib import Path
 from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
-HELPER = str(REPO / "shared" / "capture" / "with_server.py")
+HELPER = str(REPO / "plugin" / "shared" / "capture" / "with_server.py")
 PY = shlex.quote(sys.executable)
-sys.path.insert(0, str(REPO / "shared" / "capture"))
+sys.path.insert(0, str(REPO / "plugin" / "shared" / "capture"))
 import with_server  # noqa: E402
 
 @contextlib.contextmanager

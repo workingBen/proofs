@@ -24,8 +24,8 @@ class BumpCase(unittest.TestCase):
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.email", "t@example.com")
         self.git("config", "user.name", "T")
-        self.write(".claude-plugin/plugin.json", json.dumps({"name": "proofs", "version": "1.0.1"}, indent=2) + "\n")
-        self.write("skills/alpha/SKILL.md", SKILL.format(v="1.2.0", body=""))
+        self.write("plugin/.claude-plugin/plugin.json", json.dumps({"name": "proofs", "version": "1.0.1"}, indent=2) + "\n")
+        self.write("plugin/skills/alpha/SKILL.md", SKILL.format(v="1.2.0", body=""))
         self.write("README.md", "hi\n")
         self.commit("start")
         subprocess.run(["git", "init", "-q", "--bare", str(self.origin)], check=True)
@@ -49,29 +49,29 @@ class BumpCase(unittest.TestCase):
         return subprocess.run([sys.executable, str(BUMP), *args], cwd=self.root, capture_output=True, text=True)
 
     def version(self, ref=None):
-        text = self.git("show", "%s:.claude-plugin/plugin.json" % ref) if ref else \
-            (self.root / ".claude-plugin/plugin.json").read_text()
+        text = self.git("show", "%s:plugin/.claude-plugin/plugin.json" % ref) if ref else \
+            (self.root / "plugin/.claude-plugin/plugin.json").read_text()
         return json.loads(text)["version"]
 
     def test_skill_minor_bump_bumps_plugin_minor_and_stages_it(self):
-        self.write("skills/alpha/SKILL.md", SKILL.format(v="1.3.0", body="new"))
+        self.write("plugin/skills/alpha/SKILL.md", SKILL.format(v="1.3.0", body="new"))
         r = self.bump()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(self.version(), "1.1.0")
-        self.assertIn(".claude-plugin/plugin.json", self.git("diff", "--cached", "--name-only"))
+        self.assertIn("plugin/.claude-plugin/plugin.json", self.git("diff", "--cached", "--name-only"))
 
     def test_skill_patch_bump_bumps_plugin_patch(self):
-        self.write("skills/alpha/SKILL.md", SKILL.format(v="1.2.1", body="fix"))
+        self.write("plugin/skills/alpha/SKILL.md", SKILL.format(v="1.2.1", body="fix"))
         self.bump()
         self.assertEqual(self.version(), "1.0.2")
 
     def test_new_skill_counts_as_minor(self):
-        self.write("skills/beta/SKILL.md", SKILL.replace("alpha", "beta").format(v="1.0.0", body=""))
+        self.write("plugin/skills/beta/SKILL.md", SKILL.replace("alpha", "beta").format(v="1.0.0", body=""))
         self.bump()
         self.assertEqual(self.version(), "1.1.0")
 
     def test_shared_change_without_skill_bump_is_patch(self):
-        self.write("shared/review_page/build.py", "x = 1\n")
+        self.write("plugin/shared/review_page/build.py", "x = 1\n")
         self.bump()
         self.assertEqual(self.version(), "1.0.2")
 
@@ -82,23 +82,23 @@ class BumpCase(unittest.TestCase):
         self.assertEqual(self.version(), "1.0.1")
 
     def test_second_commit_on_branch_does_not_bump_again(self):
-        self.write("skills/alpha/SKILL.md", SKILL.format(v="1.2.1", body="fix"))
+        self.write("plugin/skills/alpha/SKILL.md", SKILL.format(v="1.2.1", body="fix"))
         self.bump()
         self.commit("one")
-        self.write("skills/alpha/SKILL.md", SKILL.format(v="1.2.1", body="fix more"))
+        self.write("plugin/skills/alpha/SKILL.md", SKILL.format(v="1.2.1", body="fix more"))
         self.bump()
         self.assertEqual(self.version(), "1.0.2")
 
     def test_larger_skill_bump_later_on_branch_raises_plugin_level(self):
-        self.write("skills/alpha/SKILL.md", SKILL.format(v="1.2.1", body="fix"))
+        self.write("plugin/skills/alpha/SKILL.md", SKILL.format(v="1.2.1", body="fix"))
         self.bump()
         self.commit("one")
-        self.write("skills/alpha/SKILL.md", SKILL.format(v="1.3.0", body="feature"))
+        self.write("plugin/skills/alpha/SKILL.md", SKILL.format(v="1.3.0", body="feature"))
         self.bump()
         self.assertEqual(self.version(), "1.1.0")
 
     def test_check_reports_without_writing(self):
-        self.write("skills/alpha/SKILL.md", SKILL.format(v="1.3.0", body="new"))
+        self.write("plugin/skills/alpha/SKILL.md", SKILL.format(v="1.3.0", body="new"))
         r = self.bump("--check")
         self.assertEqual(r.returncode, 1)
         self.assertIn("should be 1.1.0", r.stdout)
@@ -106,13 +106,13 @@ class BumpCase(unittest.TestCase):
 
     def test_version_taken_by_another_merge_is_bumped_again(self):
         # This branch releases 1.0.2...
-        self.write("skills/alpha/SKILL.md", SKILL.format(v="1.2.1", body="ours"))
+        self.write("plugin/skills/alpha/SKILL.md", SKILL.format(v="1.2.1", body="ours"))
         self.bump()
         self.commit("ours")
         # ...but another branch merged 1.0.2 to main first.
         self.git("checkout", "-q", "main")
-        self.write("shared/other.py", "y = 2\n")
-        self.write(".claude-plugin/plugin.json", json.dumps({"name": "proofs", "version": "1.0.2"}, indent=2) + "\n")
+        self.write("plugin/shared/other.py", "y = 2\n")
+        self.write("plugin/.claude-plugin/plugin.json", json.dumps({"name": "proofs", "version": "1.0.2"}, indent=2) + "\n")
         self.commit("theirs")
         self.git("push", "-q", "origin", "main")
         self.git("checkout", "-q", "feature")
@@ -124,8 +124,8 @@ class BumpCase(unittest.TestCase):
 
     def test_merge_bringing_only_main_changes_does_not_bump(self):
         self.git("checkout", "-q", "main")
-        self.write("shared/other.py", "y = 2\n")
-        self.write(".claude-plugin/plugin.json", json.dumps({"name": "proofs", "version": "1.0.2"}, indent=2) + "\n")
+        self.write("plugin/shared/other.py", "y = 2\n")
+        self.write("plugin/.claude-plugin/plugin.json", json.dumps({"name": "proofs", "version": "1.0.2"}, indent=2) + "\n")
         self.commit("theirs")
         self.git("push", "-q", "origin", "main")
         self.git("checkout", "-q", "feature")
@@ -147,10 +147,10 @@ class BumpCase(unittest.TestCase):
         hooks = Path(self.git("rev-parse", "--git-path", "hooks").strip())
         hooks = hooks if hooks.is_absolute() else self.root / hooks
         (hooks / "pre-commit").write_text('#!/bin/sh\npython3 "$(git rev-parse --show-toplevel)/bin/bump-version" || exit 1\n')
-        self.write("skills/alpha/SKILL.md", SKILL.format(v="1.2.1", body="fix"))
+        self.write("plugin/skills/alpha/SKILL.md", SKILL.format(v="1.2.1", body="fix"))
         self.git("commit", "-q", "-m", "fix")
         self.assertEqual(self.version("HEAD"), "1.0.2")
-        self.assertEqual(self.git("status", "--porcelain", "--", ".claude-plugin").strip(), "")
+        self.assertEqual(self.git("status", "--porcelain", "--", "plugin/.claude-plugin").strip(), "")
 
 
 if __name__ == "__main__":

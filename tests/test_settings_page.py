@@ -17,12 +17,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-RP = ROOT / "shared" / "review_page"
+RP = ROOT / "plugin" / "shared" / "review_page"
 BUILD = RP / "review_page.py"
 EXAMPLE = RP / "examples" / "settings.json"
-SETTINGS = ROOT / "shared" / "settings.py"
+SETTINGS = ROOT / "plugin" / "shared" / "settings.py"
 sys.path.insert(0, str(RP))
-sys.path.insert(0, str(ROOT / "shared"))
+sys.path.insert(0, str(ROOT / "plugin" / "shared"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import review_page  # noqa: E402
 import settings  # noqa: E402

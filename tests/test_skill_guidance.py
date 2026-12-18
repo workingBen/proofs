@@ -12,7 +12,7 @@ REPO = Path(__file__).resolve().parent.parent
 
 def section(skill: str, heading: str) -> str:
     """Text under a `##` or `###` heading of skills/<skill>/SKILL.md, up to the next heading of the same or higher level."""
-    lines = (REPO / "skills" / skill / "SKILL.md").read_text().splitlines()
+    lines = (REPO / "plugin" / "skills" / skill / "SKILL.md").read_text().splitlines()
     out, level, in_fence = [], None, False
     for line in lines:
         if line.lstrip().startswith("```"):
@@ -31,7 +31,7 @@ def section(skill: str, heading: str) -> str:
 
 
 def guidance_files():
-    return sorted((REPO / "skills").glob("*/SKILL.md")) + sorted((REPO / "reference").glob("*.md"))
+    return sorted((REPO / "plugin" / "skills").glob("*/SKILL.md")) + sorted((REPO / "plugin" / "reference").glob("*.md"))
 
 
 class DesignReviewGuidance(unittest.TestCase):
@@ -75,14 +75,14 @@ class DesignReviewGuidance(unittest.TestCase):
         self.assertIn("fallback stack", fonts)
         self.assertIn("curl", fonts)
         self.assertIn("{{asset:", fonts)
-        ref = (REPO / "reference" / "review-page.md").read_text()
+        ref = (REPO / "plugin" / "reference" / "review-page.md").read_text()
         self.assertIn("fallback stack", ref)
 
     def test_no_free_standing_poll_loop(self):
         self.assertNotIn("seq 1 20", self.step2())
 
     def test_helper_flags_in_the_example_exist(self):
-        helper = (REPO / "shared" / "capture" / "with_server.py").read_text()
+        helper = (REPO / "plugin" / "shared" / "capture" / "with_server.py").read_text()
         block = re.sub(r"\\\n\s*", " ", self.step2())
         used = set(re.findall(r"with_server\.py(.*?) -- ", block))
         flags = {f for chunk in used for f in re.findall(r"(?<!\S)(--[a-z-]+)", chunk)}
@@ -123,7 +123,7 @@ class HelperCalls(unittest.TestCase):
             self.assertTrue(cmd.startswith("python3 ${CLAUDE_PLUGIN_ROOT}/shared/capture/with_server.py "), f"{path}: {cmd[:80]}")
 
     def test_every_flag_is_one_the_helper_accepts(self):
-        spec = importlib.util.spec_from_file_location("with_server", REPO / "shared" / "capture" / "with_server.py")
+        spec = importlib.util.spec_from_file_location("with_server", REPO / "plugin" / "shared" / "capture" / "with_server.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         for path, cmd in helper_calls():
@@ -143,7 +143,7 @@ PAGE_SKILLS = ("article-copy-edit", "design-review", "photo-picker", "qa-checkli
 
 class SmokeGuidance(unittest.TestCase):
     def test_every_page_skill_says_to_install_and_rerun_smoke(self):
-        paths = [REPO / "skills" / s / "SKILL.md" for s in PAGE_SKILLS] + [REPO / "reference" / "review-page.md"]
+        paths = [REPO / "plugin" / "skills" / s / "SKILL.md" for s in PAGE_SKILLS] + [REPO / "plugin" / "reference" / "review-page.md"]
         for path in paths:
             with self.subTest(path=path.relative_to(REPO)):
                 self.assertIn(SMOKE_SENTENCE, path.read_text())
@@ -155,7 +155,7 @@ class SmokeGuidance(unittest.TestCase):
             self.assertNotIn("Without Playwright", text, path)
 
     def test_the_builder_prints_the_install_line_the_sentence_points_to(self):
-        src = (REPO / "shared" / "review_page" / "review_page.py").read_text()
+        src = (REPO / "plugin" / "shared" / "review_page" / "review_page.py").read_text()
         self.assertIn("Playwright not found. \" + HOW_TO_PY", src)
         self.assertIn("npm install --prefix ~/.cache/proofs-playwright playwright@1.61.1", src)
 
@@ -191,7 +191,7 @@ class ChromeLines(unittest.TestCase):
 
 class PrQaGuidance(unittest.TestCase):
     def pr_qa(self):
-        return (REPO / "skills" / "pr-qa" / "SKILL.md").read_text()
+        return (REPO / "plugin" / "skills" / "pr-qa" / "SKILL.md").read_text()
 
     def test_default_path_comes_before_the_sequence(self):
         text = self.pr_qa()
@@ -296,7 +296,7 @@ class PrQaGuidance(unittest.TestCase):
 
     def test_a_refused_open_prints_the_path_and_does_not_retry(self):
         # `open .proofs/pages/*` is allowed now; a refusal is not retried.
-        self.assertIn("do not retry: print the path and the command", (REPO / "reference" / "where-the-page-goes.md").read_text())
+        self.assertIn("do not retry: print the path and the command", (REPO / "plugin" / "reference" / "where-the-page-goes.md").read_text())
         self.assertIn("do not retry: print the path and the command", section("pr-qa", "Default path"))
 
     def test_own_tests_need_preapproval_in_claude_p(self):
@@ -358,18 +358,18 @@ HOUSE_RULE_SKILLS = ("design-review", "visual-qa", "working-log", "pr-qa")
 class HouseRules(unittest.TestCase):
     def test_house_rules_in_capture_skills(self):
         for skill in HOUSE_RULE_SKILLS:
-            text = (REPO / "skills" / skill / "SKILL.md").read_text()
+            text = (REPO / "plugin" / "skills" / skill / "SKILL.md").read_text()
             for rule in ("**Finish in this turn.**", "**Stay in two folders.**", "**One command per Bash call.**"):
                 with self.subTest(skill=skill, rule=rule):
                     self.assertIn(rule, text)
 
     def test_the_playwright_cache_is_never_listed(self):
         # Django run 1 (C3): `ls .proofs ~/.cache/proofs-playwright` was denied; the capture says it itself.
-        ref = (REPO / "reference" / "house-rules.md").read_text()
+        ref = (REPO / "plugin" / "reference" / "house-rules.md").read_text()
         rule = next(l for l in ref.splitlines() if "**Stay in two folders.**" in l)
         self.assertIn("never `ls` or Read it", rule)
         for skill in HOUSE_RULE_SKILLS:
-            text = (REPO / "skills" / skill / "SKILL.md").read_text()
+            text = (REPO / "plugin" / "skills" / skill / "SKILL.md").read_text()
             with self.subTest(skill=skill):
                 self.assertIn(rule.split(". ", 1)[1], text)
 
@@ -381,7 +381,7 @@ class HouseRules(unittest.TestCase):
             self.assertIn(form, text)
 
     def test_design_review_phone_check_of_the_page_names_a_working_method(self):
-        text = (REPO / "skills" / "design-review" / "SKILL.md").read_text()
+        text = (REPO / "plugin" / "skills" / "design-review" / "SKILL.md").read_text()
         self.assertNotIn("screenshot the page at a desktop and a phone width", text)
         verify = text.split("**Verify before publishing", 1)[1].split("###", 1)[0]
         self.assertIn("390", verify)
@@ -389,26 +389,26 @@ class HouseRules(unittest.TestCase):
         self.assertIn("capture.cjs", verify)
 
     def test_visual_qa_default_capture_starts_its_own_server(self):
-        text = (REPO / "skills" / "visual-qa" / "SKILL.md").read_text()
+        text = (REPO / "plugin" / "skills" / "visual-qa" / "SKILL.md").read_text()
         self.assertNotIn("as `design-review` step 2 does", text)
         self.assertIn("run_in_background", text)
         self.assertIn("already answering", text)
 
     def test_design_review_file_url_example_uses_base_and_path(self):
-        text = (REPO / "skills" / "design-review" / "SKILL.md").read_text()
+        text = (REPO / "plugin" / "skills" / "design-review" / "SKILL.md").read_text()
         verify = text.split("**Verify before publishing", 1)[1].split("###", 1)[0]
         self.assertIn(".proofs/pages/", verify)
         self.assertIn("/<review-name>.html", verify)
 
     def test_house_rules_reference_exists(self):
-        text = (REPO / "reference" / "house-rules.md").read_text()
+        text = (REPO / "plugin" / "reference" / "house-rules.md").read_text()
         self.assertIn("~/.cache/proofs-playwright", text)
 
     def test_stay_in_two_folders_names_the_base_dir_exception(self):
         # Final review M2: pr-qa's PROOFS_BASE_DIR base folder is outside the project by design.
         exception = "and pr-qa's `PROOFS_BASE_DIR` base folder, when it is set"
-        for path in [REPO / "reference" / "house-rules.md"] + [
-                REPO / "skills" / s / "SKILL.md" for s in HOUSE_RULE_SKILLS]:
+        for path in [REPO / "plugin" / "reference" / "house-rules.md"] + [
+                REPO / "plugin" / "skills" / s / "SKILL.md" for s in HOUSE_RULE_SKILLS]:
             with self.subTest(path=path.name if path.name != "SKILL.md" else path.parent.name):
                 self.assertIn(exception, path.read_text())
 
@@ -429,7 +429,7 @@ class HouseRules(unittest.TestCase):
                     self.assertRegex(line, r"(?i)never|do not|don't", f"{path}: {line[:80]}")
 
     def test_examples_have_no_shell_tricks(self):
-        paths = [REPO / "skills" / s / "SKILL.md" for s in HOUSE_RULE_SKILLS] + sorted((REPO / "reference").glob("*.md"))
+        paths = [REPO / "plugin" / "skills" / s / "SKILL.md" for s in HOUSE_RULE_SKILLS] + sorted((REPO / "plugin" / "reference").glob("*.md"))
         for path in paths:
             in_fence = False
             for line in path.read_text().splitlines():
@@ -444,22 +444,22 @@ class HouseRules(unittest.TestCase):
 
 class AdHocShellAndOpen(unittest.TestCase):
     def test_house_rules_forbid_ad_hoc_tools(self):
-        text = (REPO / "reference" / "house-rules.md").read_text()
+        text = (REPO / "plugin" / "reference" / "house-rules.md").read_text()
         for word in ("sed -i", "magick", "`file`"):
             self.assertIn(word, text)
 
     def test_open_uses_allowed_form(self):
-        text = (REPO / "reference" / "where-the-page-goes.md").read_text()
+        text = (REPO / "plugin" / "reference" / "where-the-page-goes.md").read_text()
         self.assertIn("open .proofs/pages/", text)
         self.assertNotIn("do not open the page", text)
 
     def test_pr_qa_open_matches_where_the_page_goes(self):
-        text = (REPO / "skills" / "pr-qa" / "SKILL.md").read_text()
+        text = (REPO / "plugin" / "skills" / "pr-qa" / "SKILL.md").read_text()
         self.assertIn("open .proofs/pages/pr-qa.html", text)
         self.assertNotIn("do not `open` the page", text)
 
     def test_no_skill_tells_the_model_to_run_ad_hoc_tools(self):
-        for path in sorted((REPO / "skills").glob("*/SKILL.md")):
+        for path in sorted((REPO / "plugin" / "skills").glob("*/SKILL.md")):
             in_fence = False
             for line in path.read_text().splitlines():
                 if line.lstrip().startswith("```"):
@@ -483,7 +483,7 @@ class AdHocShellAndOpen(unittest.TestCase):
         self.assertGreaterEqual(found, 8)
 
     def test_design_review_points_at_the_helpers_checks(self):
-        text = (REPO / "skills" / "design-review" / "SKILL.md").read_text()
+        text = (REPO / "plugin" / "skills" / "design-review" / "SKILL.md").read_text()
         self.assertIn("helpers' own checks", text)
 
 
@@ -496,14 +496,14 @@ class PortFlag(unittest.TestCase):
     """SvelteKit run 1: two sessions copied `npm run dev -- -p 3311` and Vite rejected -p."""
 
     def test_no_skill_passes_p_through_npm(self):
-        for path in sorted((REPO / "skills").glob("*/SKILL.md")) + sorted((REPO / "reference").glob("*.md")):
+        for path in sorted((REPO / "plugin" / "skills").glob("*/SKILL.md")) + sorted((REPO / "plugin" / "reference").glob("*.md")):
             with self.subTest(path=path.name):
                 self.assertNotIn("-- -p ", path.read_text())
 
     def test_every_capture_skill_names_the_flag_per_tool(self):
         for skill in ("design-review", "visual-qa", "pr-qa"):
             with self.subTest(skill=skill):
-                text = (REPO / "skills" / skill / "SKILL.md").read_text()
+                text = (REPO / "plugin" / "skills" / skill / "SKILL.md").read_text()
                 self.assertIn('--start "npm run dev -- --port 3', text)
                 self.assertIn(PORT_SENTENCE, text)
 
@@ -530,7 +530,7 @@ class AngularRun1(unittest.TestCase):
     def test_committing_skills_leave_unintended_lockfiles_out(self):
         for skill in ("design-review", "review-cycle"):
             with self.subTest(skill=skill):
-                text = (REPO / "skills" / skill / "SKILL.md").read_text()
+                text = (REPO / "plugin" / "skills" / skill / "SKILL.md").read_text()
                 self.assertIn("lockfile", text)
                 self.assertIn("stays out", text.replace("left out of the commit", "stays out"))
 
@@ -540,7 +540,7 @@ class AngularRun1(unittest.TestCase):
         self.assertIn("plain string", row)
 
     def test_off_center_rows_are_a_measured_target(self):
-        self.assertIn("| Off-center rows |", (REPO / "skills" / "visual-qa" / "SKILL.md").read_text())
+        self.assertIn("| Off-center rows |", (REPO / "plugin" / "skills" / "visual-qa" / "SKILL.md").read_text())
         self.assertIn("`off-center rows`", section("design-review", "5."))
 
 
@@ -555,7 +555,7 @@ class AstroRun1(unittest.TestCase):
     def test_capture_skills_name_astros_foreground_flag(self):
         for skill in ("design-review", "pr-qa"):
             with self.subTest(skill=skill):
-                text = (REPO / "skills" / skill / "SKILL.md").read_text()
+                text = (REPO / "plugin" / "skills" / skill / "SKILL.md").read_text()
                 self.assertIn("--ignore-lock", text)
                 self.assertIn("npx astro dev stop", text)
 
@@ -567,7 +567,7 @@ class AstroRun1(unittest.TestCase):
                 self.assertIn("not clean", text)
 
     def test_new_measures_are_targets(self):
-        text = (REPO / "skills" / "visual-qa" / "SKILL.md").read_text()
+        text = (REPO / "plugin" / "skills" / "visual-qa" / "SKILL.md").read_text()
         self.assertIn("| Off-center columns |", text)
         self.assertIn("| Blank or hidden content |", text)
         self.assertIn("`off-center columns`", section("design-review", "5."))
@@ -588,7 +588,7 @@ class AstroRun2(unittest.TestCase):
                     self.assertIn(cmd, text)
 
     def test_type_check_commands_are_allowed(self):
-        text = (REPO / "shared" / "allow_block.py").read_text()
+        text = (REPO / "plugin" / "shared" / "allow_block.py").read_text()
         for cmd in ("npx tsc --noEmit", "npx astro check", "npx vue-tsc --noEmit", "npx svelte-check",
                     "npx ng build", "npm run type-check", "npm run typecheck", "npm run check"):
             self.assertIn(f"Bash({cmd})", text)
@@ -615,7 +615,7 @@ class AstroRun2(unittest.TestCase):
         self.assertIn('{"base": "http://localhost:3411", "pages": [{"name": "home", "path": "/"}]}', text)
 
     def test_sections_without_headings_are_a_target(self):
-        self.assertIn("| Sections without headings |", (REPO / "skills" / "visual-qa" / "SKILL.md").read_text())
+        self.assertIn("| Sections without headings |", (REPO / "plugin" / "skills" / "visual-qa" / "SKILL.md").read_text())
 
 
 
@@ -626,7 +626,7 @@ class AnswersWithoutCopy(unittest.TestCase):
     def test_answer_skills_publish_with_db_and_read_it_first(self):
         for skill in ("working-log", "questions", "qa-checklist"):
             with self.subTest(skill=skill):
-                text = (REPO / "skills" / skill / "SKILL.md").read_text()
+                text = (REPO / "plugin" / "skills" / skill / "SKILL.md").read_text()
                 self.assertIn('capabilities: {"db": {}, "comments": {}}', text)
                 self.assertNotIn('capabilities: {"db": {}}', text)
                 self.assertIn("`ArtifactData` `list` of `proofs-answers`", text)
@@ -635,7 +635,7 @@ class AnswersWithoutCopy(unittest.TestCase):
                 self.assertIn("Anyone the page is shared with can write answers; pages are private by default", text)
 
     def test_reference_documents_the_rows_and_privacy(self):
-        text = " ".join((REPO / "reference" / "review-page.md").read_text().split())
+        text = " ".join((REPO / "plugin" / "reference" / "review-page.md").read_text().split())
         for needle in ('collection: "proofs-answers"', "| `updated_at` |", "| `page_version`, `page` |",
                        "--answers .proofs/pages/<name>.html --rows", "never pass `capabilities: {}`",
                        "Pages are private by default"):
@@ -649,7 +649,7 @@ class SendToClaudeGuidance(unittest.TestCase):
     def test_answer_skills_say_what_the_session_does_on_a_send(self):
         for skill in ("working-log", "questions", "qa-checklist"):
             with self.subTest(skill=skill):
-                text = " ".join((REPO / "skills" / skill / "SKILL.md").read_text().split())
+                text = " ".join((REPO / "plugin" / "skills" / skill / "SKILL.md").read_text().split())
                 for needle in ("## Sent to Claude: what the session does", "`artifact-auto-react`",
                                "Republish the page first, before any other work.", "Never post a second reply",
                                "resolve the thread with `ArtifactComments`", "After `/clear`, a closed terminal or a new session",
@@ -657,11 +657,11 @@ class SendToClaudeGuidance(unittest.TestCase):
                     self.assertIn(needle, text)
 
     def test_a_send_updates_the_page_first(self):
-        text = (REPO / "skills" / "working-log" / "SKILL.md").read_text()
+        text = (REPO / "plugin" / "skills" / "working-log" / "SKILL.md").read_text()
         self.assertIn("**A paste or a send updates the page first, before any other work.**", text)
 
     def test_reference_documents_states_and_limits(self):
-        text = " ".join((REPO / "reference" / "review-page.md").read_text().split())
+        text = " ".join((REPO / "plugin" / "reference" / "review-page.md").read_text().split())
         for needle in ("## Send to Claude", "This page's Claude session isn't listening; use Copy",
                        "Only editors can send; use Copy", "Not available here; use Copy",
                        "Allow commenting when asked, then tap again", "Nothing was sent; use Copy.",
@@ -680,7 +680,7 @@ class CommitAndPrGuidance(unittest.TestCase):
     """Astro run 3, session C: a push failed and stalled, `git add -A .`, a one-line PR body."""
 
     def text(self):
-        return (REPO / "reference" / "commit-and-pr.md").read_text()
+        return (REPO / "plugin" / "reference" / "commit-and-pr.md").read_text()
 
     def test_stage_by_name(self):
         text = self.text()
@@ -703,8 +703,8 @@ class CommitAndPrGuidance(unittest.TestCase):
     def test_committing_skills_point_at_it(self):
         for skill in ("design-review", "review-cycle", "pr-qa"):
             with self.subTest(skill=skill):
-                self.assertIn("../../reference/commit-and-pr.md", (REPO / "skills" / skill / "SKILL.md").read_text())
-        self.assertNotIn("gh pr create --fill", (REPO / "skills" / "review-cycle" / "SKILL.md").read_text())
+                self.assertIn("../../reference/commit-and-pr.md", (REPO / "plugin" / "skills" / skill / "SKILL.md").read_text())
+        self.assertNotIn("gh pr create --fill", (REPO / "plugin" / "skills" / "review-cycle" / "SKILL.md").read_text())
 
     def test_readme_names_the_larger_buffer_push(self):
         self.assertIn("http.postBuffer", (REPO / "README.md").read_text())
@@ -740,20 +740,20 @@ class ResultsFirst(unittest.TestCase):
              "`../../reference/house-rules.md`).")
 
     def test_every_skill_says_results_first(self):
-        skills = sorted((REPO / "skills").glob("*/SKILL.md"))
+        skills = sorted((REPO / "plugin" / "skills").glob("*/SKILL.md"))
         self.assertEqual(len(skills), 13)
         for path in skills:
             with self.subTest(skill=path.parent.name):
                 self.assertIn(self.SHORT, path.read_text())
 
     def test_house_rules_put_it_first(self):
-        text = (REPO / "reference" / "house-rules.md").read_text()
+        text = (REPO / "plugin" / "reference" / "house-rules.md").read_text()
         self.assertIn("Nothing matters more than a result the user wants", text)
         self.assertLess(text.index("0. **Results first.**"), text.index("1. **Finish in this turn.**"))
         self.assertIn("A cheap run whose result nobody wants is the most expensive kind", text)
         for skill in HOUSE_RULE_SKILLS:
             with self.subTest(skill=skill):
-                lines = (REPO / "skills" / skill / "SKILL.md").read_text().splitlines()
+                lines = (REPO / "plugin" / "skills" / skill / "SKILL.md").read_text().splitlines()
                 first = lines.index(next(l for l in lines if l.startswith("1. **Finish in this turn.**")))
                 self.assertEqual(lines[first - 1], "0. " + self.SHORT)
 
@@ -774,10 +774,10 @@ class DesignerReferences(unittest.TestCase):
     KEYS = ("hierarchy", "action", "fold", "grouping", "fit", "care")
 
     def rubric(self):
-        return " ".join((REPO / "reference" / "design-rubric.md").read_text().split())
+        return " ".join((REPO / "plugin" / "reference" / "design-rubric.md").read_text().split())
 
     def profile(self):
-        return " ".join((REPO / "reference" / "design-profile.md").read_text().split())
+        return " ".join((REPO / "plugin" / "reference" / "design-profile.md").read_text().split())
 
     def test_rubric_names_every_score_key_with_its_anchors(self):
         text = self.rubric()
@@ -799,7 +799,7 @@ class DesignerReferences(unittest.TestCase):
         self.assertEqual(text.lower().count(carve.lower()), 2, text)
         self.assertNotRegex(text, r"(?i)any failed design check(?! other than)")
         self.assertIn("the Reason line still names what changed", text)
-        skill = " ".join((REPO / "skills" / "design-review" / "SKILL.md").read_text().split())
+        skill = " ".join((REPO / "plugin" / "skills" / "design-review" / "SKILL.md").read_text().split())
         self.assertIn(carve, skill)
         self.assertNotRegex(skill, r"(?i)any failed design check(?! other than)")
 
@@ -833,7 +833,7 @@ class DesignerReferences(unittest.TestCase):
         self.assertIn("`PROOFS_DESIGN_PROFILE`", text)
         for heading in ("References", "Rules", "Audience", "Tokens"):
             with self.subTest(heading=heading):
-                self.assertIn(f"## {heading}", (REPO / "reference" / "design-profile.md").read_text())
+                self.assertIn(f"## {heading}", (REPO / "plugin" / "reference" / "design-profile.md").read_text())
 
     def test_profile_is_optional_and_created_on_a_questions_page(self):
         text = self.profile()
@@ -845,7 +845,7 @@ class DesignerReferences(unittest.TestCase):
     def test_neither_file_names_anything_private(self):
         deny = privacy_scan.load_deny(None) or privacy_scan.Deny(None, None)
         for name in ("design-rubric.md", "design-profile.md"):
-            for num, line in enumerate((REPO / "reference" / name).read_text().splitlines(), 1):
+            for num, line in enumerate((REPO / "plugin" / "reference" / name).read_text().splitlines(), 1):
                 with self.subTest(file=name, line=num):
                     self.assertEqual(privacy_scan.categories(line, deny), [])
 
@@ -854,7 +854,7 @@ class DesignerGuidance(unittest.TestCase):
     """1.7.0: design-review reads an optional profile, builds a real range, keeps an inventory and runs a critic."""
 
     def skill(self):
-        return " ".join((REPO / "skills" / "design-review" / "SKILL.md").read_text().split())
+        return " ".join((REPO / "plugin" / "skills" / "design-review" / "SKILL.md").read_text().split())
 
     def step(self, heading):
         return " ".join(section("design-review", heading).split())
@@ -938,7 +938,7 @@ class DesignerGuidance(unittest.TestCase):
                 self.assertIn(needle, text)
 
     def test_style_guide_points_at_design_review(self):
-        text = " ".join((REPO / "skills" / "style-guide" / "SKILL.md").read_text().split())
+        text = " ".join((REPO / "plugin" / "skills" / "style-guide" / "SKILL.md").read_text().split())
         self.assertIn("design-profile.md", text)
         self.assertIn("design-review", text.rsplit("## Where the page goes", 1)[0][-800:])
 
@@ -957,7 +957,7 @@ class BrandKept(unittest.TestCase):
         return " ".join(section("design-review", heading).split())
 
     def rubric(self):
-        return " ".join((REPO / "reference" / "design-rubric.md").read_text().split())
+        return " ".join((REPO / "plugin" / "reference" / "design-rubric.md").read_text().split())
 
     def test_brand_elements_are_named_and_kept_exactly(self):
         text = self.step("3.")
@@ -974,7 +974,7 @@ class BrandKept(unittest.TestCase):
 
     def test_inventory_marks_brand_rows(self):
         self.assertIn('`"brand": true`', self.step("3."))
-        doc = " ".join((REPO / "reference" / "review-page.md").read_text().split())
+        doc = " ".join((REPO / "plugin" / "reference" / "review-page.md").read_text().split())
         self.assertIn("`brand`", doc)
         self.assertIn("Brand", doc)
 
@@ -1013,7 +1013,7 @@ class FinalReviewGuidance(unittest.TestCase):
     """The final whole-branch review's wording fixes (1.7.0)."""
 
     def rubric(self):
-        return " ".join((REPO / "reference" / "design-rubric.md").read_text().split())
+        return " ".join((REPO / "plugin" / "reference" / "design-rubric.md").read_text().split())
 
     def step(self, heading):
         return " ".join(section("design-review", heading).split())
@@ -1051,7 +1051,7 @@ class FinalReviewGuidance(unittest.TestCase):
                          text)
 
     def test_near_copy_problem_is_for_two_or_more_options_only(self):
-        text = " ".join((REPO / "skills" / "design-review" / "SKILL.md").read_text().split())
+        text = " ".join((REPO / "plugin" / "skills" / "design-review" / "SKILL.md").read_text().split())
         self.assertIn("on an item with two or more options, that stays a problem line, not a note", text)
         self.assertIn("A near-copy of the current page on a one-option fix (one proposal, or exactly one variant) "
                       "is a note instead (Ruling 30)", text)
@@ -1068,7 +1068,7 @@ class FinalReviewGuidance(unittest.TestCase):
         self.assertIn("`logo.file` is `null` with an `error`", self.step("3."))
 
     def test_visual_qa_lists_the_logo_crop_and_new_fields(self):
-        text = " ".join((REPO / "skills" / "visual-qa" / "SKILL.md").read_text().split())
+        text = " ".join((REPO / "plugin" / "skills" / "visual-qa" / "SKILL.md").read_text().split())
         for needle in ("`<page>-logo-<width>.png`", "`sections`", "`fontSizes`", "`logo`"):
             with self.subTest(needle=needle):
                 self.assertIn(needle, text)
@@ -1088,7 +1088,7 @@ class SkillsReadSettings(unittest.TestCase):
     }
 
     def text(self, rel):
-        return " ".join((REPO / rel).read_text().split())
+        return " ".join((REPO / "plugin" / rel).read_text().split())
 
     def test_every_skill_using_a_setting_reads_settings_first(self):
         for skill, words in self.SKILL_WORDS.items():
@@ -1105,7 +1105,7 @@ class SkillsReadSettings(unittest.TestCase):
         rules = self.text("reference/house-rules.md")
         self.assertIn("PROOFS_COST_CAP_USD", rules)
         self.assertIn("estimate", rules)
-        for path in sorted((REPO / "skills").glob("*/SKILL.md")):
+        for path in sorted((REPO / "plugin" / "skills").glob("*/SKILL.md")):
             for m in re.finditer(r"\$\d+", path.read_text()):
                 with self.subTest(skill=path.parent.name):
                     around = path.read_text()[max(0, m.start() - 12):m.end() + 2]
@@ -1139,7 +1139,7 @@ class SkillsReadSettings(unittest.TestCase):
 
     def test_settings_line_names_each_key_and_pr_qa_ports_follow_settings(self):
         for skill, words in self.SKILL_WORDS.items():
-            line = [l for l in (REPO / "skills" / skill / "SKILL.md").read_text().splitlines() if l.startswith("Read the settings:")][0]
+            line = [l for l in (REPO / "plugin" / "skills" / skill / "SKILL.md").read_text().splitlines() if l.startswith("Read the settings:")][0]
             with self.subTest(skill=skill):
                 self.assertEqual(len(re.findall(r"\*[^*]+\* \(`PROOFS_[A-Z_]+`\)", line)), len(words), line)
         pr = self.text("skills/pr-qa/SKILL.md")
@@ -1162,13 +1162,13 @@ class RefineGuidance(unittest.TestCase):
     """Refine and Redesign modes (Proofs 1.11.0): the skill text, the rubric and the profile."""
 
     def skill(self):
-        return " ".join((REPO / "skills" / "design-review" / "SKILL.md").read_text().split())
+        return " ".join((REPO / "plugin" / "skills" / "design-review" / "SKILL.md").read_text().split())
 
     def rubric(self):
-        return " ".join((REPO / "reference" / "design-rubric.md").read_text().split())
+        return " ".join((REPO / "plugin" / "reference" / "design-rubric.md").read_text().split())
 
     def profile(self):
-        return " ".join((REPO / "reference" / "design-profile.md").read_text().split())
+        return " ".join((REPO / "plugin" / "reference" / "design-profile.md").read_text().split())
 
     def test_skill_names_both_modes_and_gives_the_mode_rule(self):
         text = self.skill()
@@ -1188,7 +1188,7 @@ class RefineGuidance(unittest.TestCase):
         self.assertIn("<name>-<state>-snapshot.html", text)
         self.assertIn("<name>-default-snapshot.html", text)
         self.assertNotRegex(text, r"<name>-snapshot\.html")
-        ref = " ".join((REPO / "reference" / "review-page.md").read_text().split())
+        ref = " ".join((REPO / "plugin" / "reference" / "review-page.md").read_text().split())
         self.assertNotRegex(ref, r"<name>-snapshot\.html")
 
     def test_refine_flow_is_in_order(self):
@@ -1276,10 +1276,10 @@ class AcceptanceRunGuidance(unittest.TestCase):
     """What the Refine acceptance run on a real page (Task 8) found a real user would hit."""
 
     def skill(self, name="design-review"):
-        return " ".join((REPO / "skills" / name / "SKILL.md").read_text().split())
+        return " ".join((REPO / "plugin" / "skills" / name / "SKILL.md").read_text().split())
 
     def ref(self):
-        return " ".join((REPO / "reference" / "review-page.md").read_text().split())
+        return " ".join((REPO / "plugin" / "reference" / "review-page.md").read_text().split())
 
     def test_url_is_the_server_root(self):
         self.assertIn("**`--url` is the server's root**", self.skill())

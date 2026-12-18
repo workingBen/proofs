@@ -7,10 +7,10 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "shared"))
+sys.path.insert(0, str(REPO / "plugin" / "shared"))
 import settings  # noqa: E402
 
-SCRIPT = REPO / "shared" / "settings.py"
+SCRIPT = REPO / "plugin" / "shared" / "settings.py"
 
 EXPECTED_KEYS = {
     "PROOFS_COST_CAP_USD", "PROOFS_PAGES", "PROOFS_SPELLING", "PROOFS_PR_REMINDER",
@@ -611,13 +611,13 @@ class BrokenFileMessageTest(Base):
         spec = self.project / "q.json"
         spec.write_text(json.dumps({"mode": "questions", "title": "T", "project": {"name": "P", "stream": "s"},
                                     "questions": [{"qid": "p", "ask": "Pick", "options": [{"label": "A"}, {"label": "B"}]}]}))
-        r = subprocess.run([sys.executable, str(REPO / "shared" / "review_page" / "review_page.py"), str(spec),
+        r = subprocess.run([sys.executable, str(REPO / "plugin" / "shared" / "review_page" / "review_page.py"), str(spec),
                             "--out", str(self.project / "q.html"), "--no-check"],
                            cwd=str(self.project), env=self.env, capture_output=True, text=True, timeout=120)
         self.check(r)
 
     def test_with_server(self):
-        r = subprocess.run([sys.executable, str(REPO / "shared" / "capture" / "with_server.py"), "--start", "true",
+        r = subprocess.run([sys.executable, str(REPO / "plugin" / "shared" / "capture" / "with_server.py"), "--start", "true",
                             "--url", "http://127.0.0.1:9/", "--", "true"],
                            cwd=str(self.project), env=self.env, capture_output=True, text=True, timeout=120)
         self.check(r)
@@ -626,27 +626,27 @@ class BrokenFileMessageTest(Base):
     def test_capture(self):
         pages = self.project / "pages.json"
         pages.write_text(json.dumps({"base": "http://127.0.0.1:9", "pages": [{"name": "home", "path": "/"}]}))
-        r = subprocess.run(["node", str(REPO / "skills" / "visual-qa" / "scripts" / "capture.cjs"), str(pages)],
+        r = subprocess.run(["node", str(REPO / "plugin" / "skills" / "visual-qa" / "scripts" / "capture.cjs"), str(pages)],
                            cwd=str(self.project), env=self.env, capture_output=True, text=True, timeout=120)
         self.check(r)
 
 
 class ReferenceTest(unittest.TestCase):
     def test_settings_skill_passes_check_skills(self):
-        self.assertTrue((REPO / "skills" / "settings" / "SKILL.md").exists())
+        self.assertTrue((REPO / "plugin" / "skills" / "settings" / "SKILL.md").exists())
         r = subprocess.run([sys.executable, str(REPO / "bin" / "check-skills")], cwd=str(REPO),
                            capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_settings_skill_never_preapproves_a_write(self):
-        text = (REPO / "skills" / "settings" / "SKILL.md").read_text(encoding="utf-8")
+        text = (REPO / "plugin" / "skills" / "settings" / "SKILL.md").read_text(encoding="utf-8")
         head = text.split("\n---\n", 1)[0]
         self.assertIn("name: settings", head)
         for flag in ("--set", "--unset", "--apply"):
             self.assertNotIn(flag, head)
 
     def test_reference_lists_every_key(self):
-        text = (REPO / "reference" / "settings.md").read_text(encoding="utf-8")
+        text = (REPO / "plugin" / "reference" / "settings.md").read_text(encoding="utf-8")
         for key in EXPECTED_KEYS:
             self.assertIn("`%s`" % key, text, key)
         for row in settings.load_table():

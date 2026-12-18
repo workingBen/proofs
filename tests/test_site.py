@@ -10,8 +10,8 @@ from site_order import NOT_YET_ON_SITE  # noqa: E402
 
 def skills():
     """Skills that have a site page: every skill, less the ones waiting on review."""
-    return sorted(d for d in os.listdir(os.path.join(ROOT, "skills"))
-                  if os.path.isfile(os.path.join(ROOT, "skills", d, "SKILL.md")) and d not in NOT_YET_ON_SITE)
+    return sorted(d for d in os.listdir(os.path.join(ROOT, "plugin", "skills"))
+                  if os.path.isfile(os.path.join(ROOT, "plugin", "skills", d, "SKILL.md")) and d not in NOT_YET_ON_SITE)
 
 
 def build():

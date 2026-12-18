@@ -186,7 +186,7 @@ Screenshots shrink automatically when ImageMagick or libwebp (`cwebp`) is instal
 Every Proofs setting (the port, the spend cap, where pages go, the text and tap floors and the rest) lives in one table, `shared/settings.json`, and in the `env` block of a Claude Code settings file. To change them on a page with real controls, say **"open Proofs settings"** or run `/proofs:settings`. Change what you want, tap **Send to Claude**, and Claude saves each value to the right file with a dry run first. It writes only `PROOFS_` keys and never touches permissions.
 
 - **Without the page:** `python3 <the proofs plugin folder>/shared/settings.py --print` shows every setting and where its value came from; `--set KEY=VALUE` changes one.
-- **Every key, its default and range:** [`reference/settings.md`](reference/settings.md).
+- **Every key, its default and range:** [`plugin/reference/settings.md`](plugin/reference/settings.md).
 - **Checks stay fixed.** The text and tap floors can only go up, and no setting turns a check off.
 
 ## What runs automatically
@@ -272,7 +272,7 @@ The main risk: every install runs your project's own install scripts (`npm insta
 
 Proofs is a small, tested codebase, not just a folder of prompts.
 
-**One page builder for every skill.** Design reviews, copy edits, photo picks, style audits, questions, QA checklists and the working log all come from one builder (`shared/review_page/`). A skill writes the content as a JSON spec, and the builder makes a single self-contained page with every mechanic built in: decision buttons, variant galleries, a sticky tally, saved progress, light and dark themes, and a Copy button that falls back to a selectable text box when the clipboard is blocked. Every page is checked before it's published, and can be clicked through in a real browser (`--smoke`).
+**One page builder for every skill.** Design reviews, copy edits, photo picks, style audits, questions, QA checklists and the working log all come from one builder (`plugin/shared/review_page/`). A skill writes the content as a JSON spec, and the builder makes a single self-contained page with every mechanic built in: decision buttons, variant galleries, a sticky tally, saved progress, light and dark themes, and a Copy button that falls back to a selectable text box when the clipboard is blocked. Every page is checked before it's published, and can be clicked through in a real browser (`--smoke`).
 
 **Questions come first.** Anything waiting on you is at the top of the page, above every recap and log entry. The builder enforces it: a page that puts anything above the open questions fails its check.
 

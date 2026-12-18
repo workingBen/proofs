@@ -367,18 +367,21 @@ class BoardSetting(unittest.TestCase):
             self.assertEqual(run(src, "--out", out).returncode, 0)
             text = out.read_text()
             self.assertIn('data-set-in="PROOFS_BOARD"', text)
-            self.assertIn("must be empty, or an https:// address.", text.replace("\\u003c", "<") + "must be empty, or an https:// address.")
+            self.assertIn(" must be empty, or an https:", text)
 
 
 class BoardDocs(unittest.TestCase):
     def test_docs_and_skill_cover_the_board(self):
-        ref = (ROOT / "plugin" / "reference" / "review-page.md").read_text()
+        core = (ROOT / "plugin" / "reference" / "review-page.md").read_text()
+        self.assertRegex(core, r"`settings` or `board` \(the board: `review-page-board.md`\)")
+        self.assertNotIn("### `board` mode", core)  # only working-log reads the board's docs
+        ref = (ROOT / "plugin" / "reference" / "review-page-board.md").read_text()
         self.assertIn("### `board` mode", ref)
-        self.assertRegex(ref, r"`settings` or `board`")
         skill = (ROOT / "plugin" / "skills" / "working-log" / "SKILL.md").read_text()
         for needle in ("## The board (optional)", "PROOFS_BOARD", "--board-row", "if_version", "--state done", "only the `db` capability"):
             self.assertIn(needle, skill)
         self.assertIn("proofs-board", skill)
+        self.assertIn("../../reference/review-page-board.md", skill)
         log = (ROOT / "plugin" / "skills" / "working-log" / "CHANGELOG.md").read_text()
         self.assertTrue(log.splitlines()[2].startswith("- **1.15.0** (2026-12-17)"))
         self.assertTrue((RP / "examples" / "board.json").exists())

@@ -251,7 +251,7 @@ if they cannot confirm, give them the links to delete from instead.
 
 ## The board (optional)
 
-The board is one extra page that lists every session and marks the ones waiting on the user. It is off unless the `PROOFS_BOARD` setting holds its URL.
+The board is one extra page that lists every session and marks the ones waiting on the user. It is off unless the `PROOFS_BOARD` setting holds its URL. Its page and row format: `../../reference/review-page-board.md`.
 
 **Set it up** when the user asks for it ("set up the board", "which session needs me"):
 

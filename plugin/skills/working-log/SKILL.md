@@ -1,6 +1,6 @@
 ---
 name: working-log
-version: 1.14.1
+version: 1.15.0
 allowed-tools:
   - Read(/${CLAUDE_PLUGIN_ROOT}/**)
   - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/shared/review_page/review_page.py *)
@@ -242,12 +242,32 @@ on their desktop, merged code) are not on the list.
 branches; handoff notes (move any still-useful fact, such as where source files live,
 into a lasting note first); other published pages; **the session page last**, since it
 is how the user follows along. Report what was removed and what was kept, and why,
-in chat and as the page's final entry before it goes. If an item turns out to hold
+in chat and as the page's final entry before it goes. When `PROOFS_BOARD` is set, write the board row with `--state done` before the page goes. If an item turns out to hold
 unfinished work, keep it and say so instead of deleting it.
 
 Deleting a published page asks the user to confirm each one, and that prompt may only
 appear in a terminal, not on a phone. Ask where they are before a batch of deletes;
 if they cannot confirm, give them the links to delete from instead.
+
+## The board (optional)
+
+The board is one extra page that lists every session and marks the ones waiting on the user. It is off unless the `PROOFS_BOARD` setting holds its URL. Its page and row format: `../../reference/review-page-board.md`.
+
+**Set it up** when the user asks for it ("set up the board", "which session needs me"):
+
+1. Write `{"mode": "board", "title": "Board", "project": {"name": "Sessions"}}` to `.proofs/board.json` and build it: `python3 ${CLAUDE_PLUGIN_ROOT}/shared/review_page/review_page.py .proofs/board.json`.
+2. Publish `.proofs/pages/board.html` with only the `db` capability (no `comments`: the board sends nothing).
+3. Set `PROOFS_BOARD` to its URL: `python3 ${CLAUDE_PLUGIN_ROOT}/shared/settings.py --set PROOFS_BOARD=<url>` (user scope, so every project's sessions write to it).
+4. Write this session's row.
+
+**After every publish of the session page**, when `PROOFS_BOARD` is set, write the row:
+
+- Run `review_page.py --board-row .proofs/session.json --url <this page's URL>`; it prints `{"id", "data"}`.
+- Read the board's `proofs-board` document `id` with `ArtifactData` `get` (on the board's URL) for its version, then `set` the whole `data` with that version as `if_version` (no version when the document does not exist).
+- When the write is refused because the version moved, `get` again and resend once.
+- Never block the session page on it: after a second failure say so once in the log and carry on.
+
+At cleanup (below), write the row once more with `--state done`; the board lists it as done and the user removes it there.
 
 ## Where the page goes
 

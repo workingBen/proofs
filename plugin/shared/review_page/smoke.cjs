@@ -572,6 +572,46 @@ async function sendToClaude(browser, problems) {
   return r;
 }
 
+// The board page: with no database it says it fills in when published; with a fake one it draws
+// each state in its group, counts the waiting rows in the title, and holds at 390 and 1280
+// with no sideways scroll and no tap target under 44px.
+async function boardChecks(browser, page, problems) {
+  const r = {};
+  r.no_db = (await page.locator("[data-board-status]").innerText()).trim();
+  if (!/published claude\.ai artifact/.test(r.no_db)) problems.push(`board with no database says "${r.no_db}", not that it fills in when published`);
+  const ctx = await browser.newContext();
+  const p = await ctx.newPage();
+  p.on("pageerror", (e) => problems.push("page error: " + e.message));
+  const now = Date.now();
+  const iso = (min) => new Date(now - min * 60000).toISOString();
+  await p.addInitScript((seed) => {
+    window.claude = { use: async () => ({ collection: () => ({
+      onSnapshot: (ok) => { ok({ docs: seed.map((d) => ({ id: d.id, exists: true, data: () => d })) }); return () => {}; },
+      doc: () => ({ delete: async () => {} }) }) }) };
+  }, [
+    { id: "a.one", project: "Acme", repo: "acme/app", session: "billing fix", url: "https://example.com/a", questions: 2, checks: 1, links: 0, first: "Which date format should the export use?", state: "waiting", version: "v3", updated_at: iso(14) },
+    { id: "a.two", project: "Acme", session: "docs", url: "https://example.com/b", questions: 0, checks: 0, links: 0, first: "", state: "working", version: "v1", updated_at: iso(180) },
+    { id: "a.three", project: "Acme", session: "old work", url: "https://example.com/c", questions: 0, checks: 0, links: 0, first: "", state: "done", version: "v9", updated_at: iso(2880) },
+  ]);
+  await p.goto(file);
+  await p.waitForTimeout(300);
+  r.rows = await p.locator(".rp-brow").count();
+  if (r.rows !== 3) problems.push(`board drew ${r.rows} rows for 3 documents`);
+  r.title = await p.title();
+  if (!r.title.startsWith("(1) ")) problems.push(`board title "${r.title}" does not lead with the waiting count`);
+  for (const w of [1280, 390]) {
+    await p.setViewportSize({ width: w, height: 900 });
+    const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (over > 0) problems.push(`board scrolls sideways by ${over}px at ${w}px wide`);
+    await p.evaluate(() => { const d = document.querySelector("details[data-group=done]"); if (d) d.open = true; });
+    const small = await p.evaluate(() => Array.from(document.querySelectorAll(".rp-bopen, .rp-bremove, summary"))
+      .filter((e) => { const b = e.getBoundingClientRect(); return b.width && (b.width < 44 || b.height < 44); }).length);
+    if (small) problems.push(`board has ${small} tap targets under 44x44 at ${w}px wide`);
+  }
+  await ctx.close();
+  return r;
+}
+
 (async () => {
   const problems = [];
   const browser = await launchChromium(chromium, process.env);
@@ -588,6 +628,13 @@ async function sendToClaude(browser, problems) {
   await page.goto(file);
   const S = await page.evaluate(() => JSON.parse(document.getElementById("rp-spec").textContent));
   const out = { mode: S.mode };
+  if (S.mode === "board") {
+    out.board = await boardChecks(browser, page, problems);
+    await browser.close();
+    out.problems = problems;
+    console.log(JSON.stringify(out));
+    return;
+  }
 
   const items = (kind) => S.sections.filter((s) => s.kind === kind).flatMap((s) => s.items.map((it) => [s, it]));
   if (S.mode === "review") {

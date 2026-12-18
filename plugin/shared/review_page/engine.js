@@ -91,6 +91,10 @@
       if (!items.length && (row["default"] || []).length) throw new SetRefused(row.label + " needs at least one entry, separated by commas.");
       return items;
     }
+    if (row.type === "url") {
+      if (text && !(/^https:\/\/[^\s\/?#]+/.test(text) && !/\s/.test(text))) throw new SetRefused(row.label + " must be empty, or an https:// address.");
+      return text;
+    }
     if (!text) throw new SetRefused(row.label + " cannot be empty.");
     return setPath(row, text);
   }

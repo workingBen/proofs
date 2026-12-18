@@ -3,7 +3,9 @@
 
 Usage:
   review_page.py SPEC.json --out PAGE.html [--no-check]   build (then check)
-  review_page.py SPEC.json                                session/log: to .proofs/pages/SPEC.html
+  review_page.py SPEC.json                                session/log/settings/board: to .proofs/pages/SPEC.html
+  review_page.py --board-row SESSION.json --url URL [--state done]
+                                                          the session's row for the board page, as JSON
   review_page.py --check PAGE.html                        node --check + structure
   review_page.py --smoke PAGE.html [--playwright DIR]     click through in Chromium
        [--shots DIR]                                      (a Refine page: where its before shots are)
@@ -11,11 +13,12 @@ Usage:
                                                           the built page against the Refine preview
   review_page.py --crops PAGE.html --out DIR              each Refine change's before and after crops
 
-Five modes share one engine: "review" (decision buttons per item: design-review,
+Six modes; five share one engine: "review" (decision buttons per item: design-review,
 article-copy-edit, photo-picker, style-guide), "questions" (a standalone questions
 or QA checklist page), "session" (working-log's session page: questions, checks,
-log and decided on one URL), "log" (a log-only page) and "settings" (the settings
-page, from `shared/settings.py --spec`). The spec format is documented
+log and decided on one URL), "log" (a log-only page), "settings" (the settings
+page, from `shared/settings.py --spec`) and "board" (one row per session, read live from the
+page's database: its own small script, board.js). The spec format is documented
 in reference/review-page.md (with review-page-review.md and
 review-page-answers.md) at the plugin root. Python 3 stdlib only; node is
 needed for --check, --smoke, --match-preview and --crops, Playwright only for --smoke,
@@ -23,6 +26,7 @@ needed for --check, --smoke, --match-preview and --crops, Playwright only for --
 """
 import argparse
 import base64
+import datetime
 import html
 from html.parser import HTMLParser
 import hashlib
@@ -41,6 +45,7 @@ import settings as proofs_settings  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 ENGINE = HERE / "engine.js"
+BOARD_JS = HERE / "board.js"
 ANSWERS = HERE / "answers.cjs"
 # The bar's sync indicator: hidden until the page's database answers (engine.js fills
 # the icon and the word), so a page that cannot save never shows "Saved".
@@ -130,9 +135,9 @@ PRESETS = {
         ]},
 }
 CATEGORY_COLORS = ["#2563eb", "#b45309", "#047857", "#9333ea", "#be123c", "#0e7490", "#4d7c0f", "#c2410c"]
-MODES = ("review", "questions", "log", "session", "settings")
+MODES = ("review", "questions", "log", "session", "settings", "board")
 # Modes built with no --out go to .proofs/pages/<spec name>.html.
-DEFAULT_OUT_MODES = ("log", "session", "settings")
+DEFAULT_OUT_MODES = ("log", "session", "settings", "board")
 # The skill named in the page's brand pill when the spec gives no `skill`: a review
 # page takes it from its decisions preset (a custom set with no preset shows the
 # wordmark alone), the other modes from their kind of page.
@@ -469,6 +474,8 @@ def sections_of(spec):
     mode, secs = spec["mode"], spec.get("sections")
     if mode == "settings":
         return [{"kind": "settings", "id": "settings", "items": settings_rows(spec)}]
+    if mode == "board":
+        return []  # the board draws its own rows from the database
     if secs is None:  # flat shorthands
         secs = flat_sections(spec)
     ids = set()
@@ -911,7 +918,7 @@ def render_decided(sec, ctx):
 # the page's spec, and engine.js checks a typed value against them the way settings.py
 # validate does: no number is copied into the page's code.
 
-SETTING_TYPES = ("int", "choice", "bool", "list", "text", "path", "auto")
+SETTING_TYPES = ("int", "choice", "bool", "list", "text", "path", "auto", "url")
 SETTING_SOURCES = ("default", "environment", "user", "project", "local")
 SETTING_FILES = {"user": "~/.claude/settings.json", "project": ".claude/settings.json",
                  "local": ".claude/settings.local.json"}
@@ -1007,7 +1014,8 @@ def setting_control(row):
                 % ("true" if value else "false", lab, "On" if value else "Off"))
     box = ('<input class="rp-set-in rp-set-in-text" spellcheck="false" autocapitalize="off" autocomplete="off" '
            'data-set-in="%s" %s value="%s"%s%%s>' % (key, lab, esc(setting_text(row)),
-                                                    ' placeholder="none"' if kind == "list" else ""))
+                                                    ' placeholder="none"' if kind == "list" else
+                                                    ' placeholder="https://… (empty is off)" inputmode="url"' if kind == "url" else ""))
     if kind == "auto":
         auto = value == "auto"
         return ('<span class="rp-set-auto" data-set-auto%s><span>auto</span>'
@@ -1142,6 +1150,8 @@ def frame_js(spec):
             raise SpecError("settings mode needs project.name")
         return {"project": proj.get("name"), "repo": proj.get("repo"),
                 "bool_true": list(proofs_settings.BOOL_TRUE), "bool_false": list(proofs_settings.BOOL_FALSE)}
+    if mode == "board":
+        return {"project": proj.get("name"), "repo": proj.get("repo")}
     if mode == "questions":
         for k in ("name", "stream"):
             if not proj.get(k):
@@ -1171,7 +1181,7 @@ def skill_name(spec, js_sections):
     mode = spec["mode"]
     if mode == "settings":
         return "settings"
-    if mode in ("log", "session"):
+    if mode in ("log", "session", "board"):
         return "working-log"
     if mode == "questions":
         kinds = {s["kind"] for s in js_sections if s["items"]}
@@ -1190,6 +1200,32 @@ def brand(skill):
     return ('<span class="rp-brand"><span class="rp-wm" aria-hidden="true">pro<i>o</i>fs</span>%s'
             '<span class="rp-sr">Proofs%s</span><span class="rp-brand-sep" aria-hidden="true"></span></span>'
             % (pill, ", " + esc(skill) if skill else ""))
+
+
+BOARD_GROUPS = (("needs", "Needs you", "Nothing is waiting on you."),
+                ("working", "Working", "No session is working right now."))
+
+
+def board_body(spec, mark, proj):
+    """The board's static frame: brand line, heading, status line and the three groups.
+    board.js fills the lists from the database (textContent only)."""
+    where = esc(proj.get("name") or "")
+    if proj.get("repo"):
+        where += '<span class="rp-pb-x">%s%s</span>' % (' · ' if where else "", esc(proj["repo"]))
+    out = ['<main class="rp-main rp-board" data-preview="light">',
+           '<div class="rp-brandline">%s%s</div>' % (mark, '<span class="rp-where">%s</span>' % where if where else ""),
+           '<h1 class="rp-h1">%s</h1>' % esc(spec.get("heading") or spec["title"])]
+    if spec.get("intro_html"):
+        out.append('<div class="rp-intro">%s</div>' % spec["intro_html"])
+    out.append('<p class="rp-board-status" data-board-status role="status" aria-live="polite">Loading the board…</p>')
+    for gid, title, empty in BOARD_GROUPS:
+        out.append('<section class="rp-section rp-bgroup" data-group="%s"><h2>%s <span class="rp-count" data-count></span></h2>'
+                   '<p class="rp-empty" data-empty hidden>%s</p><ul class="rp-blist" data-list></ul></section>'
+                   % (gid, esc(title), esc(empty)))
+    out.append('<details class="rp-section rp-bgroup rp-bdone" data-group="done" hidden><summary>Done '
+               '<span class="rp-count" data-count></span></summary><ul class="rp-blist" data-list></ul></details>')
+    out.append("</main>")
+    return out
 
 
 def page(spec):
@@ -1237,6 +1273,13 @@ def page(spec):
                             '<span class="rp-sess"> · <b class="rp-session">%s</b></span>' % esc(proj["session"])
                             if proj.get("session") else ""), SYNC_HTML, esc(spec.get("copy_label", "Copy my answers")),
                            SEND_HTML, SEND_MSG_HTML))
+    if mode == "board":
+        html_out.extend(board_body(spec, mark, proj))
+        spec_json = json.dumps(js, ensure_ascii=False).replace("<", "\\u003c")
+        html_out.append('<script type="application/json" id="rp-spec">%s</script>' % spec_json)
+        html_out.append("<script>\n%s\n</script>" % BOARD_JS.read_text())
+        html_out.append("</body></html>")
+        return place_assets("\n".join(html_out), spec["_assets"])
     html_out.append('<main class="rp-main" data-preview="light">')
     if mode in ("review", "settings"):
         # project · session, then the repo (dropped on phones, separator and all). Each
@@ -2386,7 +2429,11 @@ def check(path):
             errs.append("%s <title> must lead with the session name" % mode)
         if mode in ("questions", "session"):
             errs.extend(order_errors(text, mode))
-        if not any(sec["items"] for sec in secs):
+        if mode == "board":
+            for need in ("data-board-status", 'data-group="needs"', 'data-group="working"', 'data-group="done"'):
+                if need not in text:
+                    errs.append("board page is missing %s" % need)
+        elif not any(sec["items"] for sec in secs):
             errs.append("page has no items in any section")
     for name in re.findall(r"\{\{asset:([\w-]+)\}\}", text):
         errs.append("unresolved asset placeholder {{asset:%s}}" % name)
@@ -2669,6 +2716,74 @@ def answers(page_path, rows):
     return r.returncode
 
 
+# ------------------------------------------------------------------ board row
+#
+# The board page (mode "board") lists one database row per working-log session. The session
+# writes its own row after every publish; the builder makes the row from the session spec so
+# the counting rule lives here only.
+
+BOARD_FIRST_MAX = 140
+
+
+def board_doc_id(raw):
+    """The row's document id: the same sanitizing and hash as engine.js docIdFor."""
+    safe = re.sub(r"[^A-Za-z0-9_\-.~:@+]", "_", raw)[:150]
+    if safe == raw:
+        return safe
+    h, units = 5381, raw.encode("utf-16-le")
+    for i in range(0, len(units), 2):
+        h = ((h * 33) ^ (units[i] | units[i + 1] << 8)) & 0xFFFFFFFF
+    digits = "0123456789abcdefghijklmnopqrstuvwxyz"
+    b36 = ""
+    while True:
+        h, r = divmod(h, 36)
+        b36 = digits[r] + b36
+        if not h:
+            break
+    return "%s~%s" % (safe, b36)
+
+
+def board_row(spec_path, url, state=None, now=None):
+    """{"id", "data"} for a session spec: counts of open questions, checks and open links, the
+    first open item's text, and the row's state. Raises SpecError on a spec that is not a
+    session page or a url that is not https."""
+    if not isinstance(url, str) or not re.match(r"^https://[^\s/?#]+\S*$", url):
+        raise SpecError("--url must be the session page's https:// address")
+    path = Path(spec_path)
+    spec = resolve_files(json.loads(path.read_text()), path.parent)
+    if spec.get("mode", "review") != "session":
+        raise SpecError("--board-row needs a session page spec (mode \"session\")")
+    proj = spec.get("project") or {}
+    if not proj.get("name") or not proj.get("session"):
+        raise SpecError("--board-row needs project.name and project.session")
+    items = {"questions": [], "qa": [], "links": []}
+    for key in items:
+        items[key].extend(spec.get(key) or [])
+    for sec in spec.get("sections") or []:
+        if sec.get("kind") in items:
+            items[sec["kind"]].extend(sec.get("items") or [])
+    # An in-page link (#log) is the page pointing at itself: nothing waits behind it.
+    links = [ln for ln in items["links"] if ln.get("state", "open") == "open"
+             and not str(ln.get("url", "")).startswith("#")]
+    first = ""
+    if items["questions"]:
+        first = items["questions"][0].get("ask") or ""
+    elif items["qa"]:
+        first = items["qa"][0].get("check") or items["qa"][0].get("qaid") or ""
+    elif links:
+        first = links[0].get("label") or ""
+    first = " ".join(str(first).split())
+    if len(first) > BOARD_FIRST_MAX:
+        first = first[:BOARD_FIRST_MAX - 1].rstrip() + "…"
+    counts = {"questions": len(items["questions"]), "checks": len(items["qa"]), "links": len(links)}
+    waiting = any(counts.values())
+    stamp = (now or datetime.datetime.now(datetime.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    data = {"project": proj["name"], "session": proj["session"], "repo": proj.get("repo") or "", "url": url,
+            **counts, "first": first, "state": state or ("waiting" if waiting else "working"),
+            "version": str(spec.get("version") or ""), "updated_at": stamp}
+    return {"id": board_doc_id("%s.%s" % (proj.get("repo") or proj["name"], proj["session"])), "data": data}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("spec", nargs="?", help="JSON spec to build")
@@ -2689,7 +2804,20 @@ def main(argv=None):
     ap.add_argument("--answers", metavar="PAGE", help="print PAGE's answers from its database rows (--rows) "
                     "as the same text its Copy button makes")
     ap.add_argument("--rows", metavar="PATH", help="with --answers: the out_dir ArtifactData list wrote, or a JSON file")
+    ap.add_argument("--board-row", metavar="SPEC", help="print the board row (JSON) for this session page spec; "
+                    "needs --url")
+    ap.add_argument("--url", help="with --board-row: the session page's published https:// address")
+    ap.add_argument("--state", choices=["done"], help="with --board-row: write state done (the session is over)")
     a = ap.parse_args(argv)
+    if a.board_row:
+        if not a.url:
+            ap.error("--board-row needs --url (the session page's published https:// address)")
+        try:
+            print(json.dumps(board_row(a.board_row, a.url, a.state), ensure_ascii=False))
+        except (SpecError, ValueError, OSError) as e:
+            print("board-row: %s" % e, file=sys.stderr)
+            return 2
+        return 0
     if a.set is not None and not a.crops:
         ap.error("--set goes with --crops PAGE --out DIR")
     if a.answers:
@@ -2747,8 +2875,11 @@ def main(argv=None):
         except Exception:
             pass
     print("wrote %s (%d KB)" % (a.out, len(text.encode()) // 1024))
-    print("publish with capabilities: %s (saved answers need db, Send to Claude needs comments; "
-          "a republish that leaves capabilities out keeps them)" % json.dumps(CAPABILITIES))
+    if spec["mode"] == "board":
+        print('publish with capabilities: {"db": {}} (the board reads its rows from the database and sends nothing)')
+    else:
+        print("publish with capabilities: %s (saved answers need db, Send to Claude needs comments; "
+              "a republish that leaves capabilities out keeps them)" % json.dumps(CAPABILITIES))
     for line in (image_line(spec), size_warning(text, spec)):
         if line:
             print(line)

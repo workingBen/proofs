@@ -69,7 +69,7 @@ Common fields:
 
 | Field | Meaning |
 |---|---|
-| `mode` | `review` (default), `questions`, `session`, `log` or `settings` |
+| `mode` | `review` (default), `questions`, `session`, `log`, `settings` or `board` (the board: `review-page-board.md`) |
 | `title` | the page `<title>`; review pages export `[title]` as the first line |
 | `header` | override the export's first line (keep it bracketed) |
 | `heading`, `intro_html`, `after_html` | top heading, intro, and anything below the items (recap, settled, parked) |

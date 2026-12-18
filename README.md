@@ -150,6 +150,7 @@ Claude keeps one page per session up to date while it works. Anything waiting on
 - Questions you answer with a tap
 - Read it on your phone, anywhere
 - Decided items fold out of the way
+- Optional board: one page of every session, with the ones waiting on you first
 
 [Read the working-log page](https://workingben.github.io/proofs/working-log.html)
 
@@ -199,7 +200,7 @@ Proofs adds no tools. Every session carries only the 13 skill descriptions, abou
 | style-guide | 4,200 | 14,800 | 19,000 |
 | article-copy-edit | 3,700 | 14,800 | 18,500 |
 | photo-picker | 2,700 | 14,800 | 17,400 |
-| working-log | 5,600 | 8,700 | 14,300 |
+| working-log | 6,000 | 9,200 | 15,200 |
 | pr-qa | 11,400 | 2,400 | 13,800 |
 | settings | 1,500 | 10,700 | 12,200 |
 | questions | 3,100 | 8,700 | 11,800 |
@@ -209,7 +210,7 @@ Proofs adds no tools. Every session carries only the 13 skill descriptions, abou
 | todos | 3,300 | 1,300 | 4,600 |
 | changelog | 2,700 | 700 | 3,400 |
 
-Tokens, estimated as characters ÷ 4 and rounded to the nearest hundred, for version 1.12.2. This counts the text Claude reads to learn how to run a skill. The pages themselves are built by helper scripts, so their HTML never enters Claude's context, but the screenshots and summaries Claude opens while it works are extra. Most of the reference cost is the review page builder's reference, in three files: every page skill reads the core, `review-page.md`; skills that publish a page taking answers add `review-page-answers.md`; only the four review skills add `review-page-review.md`.
+Tokens, estimated as characters ÷ 4 and rounded to the nearest hundred, for version 1.13.0. This counts the text Claude reads to learn how to run a skill. The pages themselves are built by helper scripts, so their HTML never enters Claude's context, but the screenshots and summaries Claude opens while it works are extra. Most of the reference cost is the review page builder's reference, in three files: every page skill reads the core, `review-page.md`; skills that publish a page taking answers add `review-page-answers.md`; only the four review skills add `review-page-review.md`.
 
 ## What runs automatically
 

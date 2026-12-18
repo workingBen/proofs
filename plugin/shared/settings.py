@@ -130,6 +130,13 @@ def _path(row, text):
     return text
 
 
+def _url(row, text):
+    """An empty value (off), or an https:// URL with a host and no spaces."""
+    if text and not (re.match(r"^https://[^\s/?#]+", text) and not re.search(r"\s", text)):
+        raise SettingError("%s must be empty, or an https:// address." % row["label"])
+    return text
+
+
 def _parse(row, raw):
     kind = row["type"]
     if raw is not None and CONTROL_CHARS.search(str(raw)):
@@ -155,6 +162,8 @@ def _parse(row, raw):
         if not items and row["default"]:
             raise SettingError("%s needs at least one entry, separated by commas." % row["label"])
         return items
+    if kind == "url":
+        return _url(row, text)
     # text, path, auto: any non-empty string
     if not text:
         raise SettingError("%s cannot be empty." % row["label"])
@@ -171,6 +180,7 @@ def _means_unset(row, value):
     (a literal "auto" would reach the browser launch as a channel name) and the default of an
     absolute-path setting (pr-qa reads any value it is given as an absolute path)."""
     return ((row["type"] == "auto" and value == "auto")
+            or (row["type"] == "url" and value == "")
             or (row.get("path_kind") == "absolute" and value == row["default"]))
 
 

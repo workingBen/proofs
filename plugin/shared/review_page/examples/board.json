@@ -1,0 +1,5 @@
+{
+  "mode": "board",
+  "title": "Board",
+  "project": {"name": "Acme app", "repo": "acme/app"}
+}

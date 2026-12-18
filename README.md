@@ -150,6 +150,7 @@ Claude keeps one page per session up to date while it works. Anything waiting on
 - Questions you answer with a tap
 - Read it on your phone, anywhere
 - Decided items fold out of the way
+- Optional board: one page of every session, with the ones waiting on you first
 
 [Read the working-log page](https://workingben.github.io/proofs/working-log.html)
 

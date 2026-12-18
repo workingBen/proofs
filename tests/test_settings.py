@@ -23,7 +23,7 @@ EXPECTED_KEYS = {
     "PROOFS_PHOTO_CANDIDATES", "PROOFS_QA_MOCKUPS", "PROOFS_CHECKPOINT_ITEMS",
     "PROOFS_PR_REMINDER_TIMEOUT", "PROOFS_QA_PATHS", "PROOFS_QA_WORKFLOW", "PROOFS_QA_MAP",
     "PROOFS_SEND_WAIT_MIN", "PROOFS_TODO_TITLE", "PROOFS_CHANGELOG_DIR", "PROOFS_TODO_FILE",
-    "PROOFS_TODO_ARCHIVE_DIR", "PROOFS_STYLE_GUIDE", "PROOFS_PAGE_WARN_MB",
+    "PROOFS_TODO_ARCHIVE_DIR", "PROOFS_STYLE_GUIDE", "PROOFS_PAGE_WARN_MB", "PROOFS_BOARD",
 }
 
 
@@ -75,7 +75,7 @@ class TableTest(unittest.TestCase):
             self.assertTrue(row["label"].strip() and row["help"].strip(), row["key"])
             self.assertIn(row["group"], ("read", "checks", "app", "prs", "computer"), row["key"])
             self.assertIn(row["scope"], ("user", "project", "local"), row["key"])
-            self.assertIn(row["type"], ("int", "choice", "bool", "text", "list", "path", "auto"), row["key"])
+            self.assertIn(row["type"], ("int", "choice", "bool", "text", "list", "path", "auto", "url"), row["key"])
 
     def test_advanced_flag_marks_exactly_the_maybes(self):
         advanced = {row["key"] for row in settings.load_table() if row["advanced"]}

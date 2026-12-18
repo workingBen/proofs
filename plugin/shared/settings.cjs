@@ -83,6 +83,9 @@ function parse(r, raw) {
       if (!items.length && r.default.length) throw new SettingError(`${r.label} needs at least one entry, separated by commas.`);
       return items;
     }
+    case "url":
+      if (text && !(/^https:\/\/[^\s/?#]+/.test(text) && !/\s/.test(text))) throw new SettingError(`${r.label} must be empty, or an https:// address.`);
+      return text;
     default:
       if (!text) throw new SettingError(`${r.label} cannot be empty.`);
       return checkPath(r, text);

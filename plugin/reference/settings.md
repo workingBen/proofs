@@ -35,6 +35,7 @@ Exit codes: 0 ok, 1 an `--apply` row was skipped, 2 an invalid value or unknown 
 | `PROOFS_PAGES` | Where pages go. How you read the pages Proofs builds. | artifact | one of artifact, file, wifi | user |
 | `PROOFS_IMAGE_QUALITY` | Screenshot quality. Lower makes smaller pages, which load faster on a phone. | 70 | 1 to 100 | user |
 | `PROOFS_IMAGE_MAX_WIDTH` | Screenshot widest size. Screenshots wider than this are scaled down. | 1600 px | 16 to 20000 px | user |
+| `PROOFS_BOARD` | Session board. The board page that lists every session waiting on you. Empty turns it off. | off | empty, or an https:// address | user |
 | `PROOFS_SEND_WAIT_MIN` | Send to Claude wait. How long a page waits before it says Claude has not picked up your message. | 5 min | 2 to 30 min | user |
 | `PROOFS_PAGE_WARN_MB` | Page size warning. Proofs warns when a page is bigger than this. | 3 MB | 1 to 15 MB | user |
 

@@ -138,6 +138,7 @@ class HelperCalls(unittest.TestCase):
 SMOKE_SENTENCE = (
     'Run `--smoke`. If it reports Playwright missing, run the one-line install it prints (it uses your installed Google Chrome and downloads no browser), then run `--smoke` again; if it still cannot run, say on the page and in chat that the self-check did not run.'
 )
+REVIEW_PAGE_DOCS = ("review-page.md", "review-page-review.md", "review-page-answers.md")
 PAGE_SKILLS = ("article-copy-edit", "design-review", "photo-picker", "qa-checklist", "questions", "style-guide", "working-log")
 
 
@@ -635,7 +636,7 @@ class AnswersWithoutCopy(unittest.TestCase):
                 self.assertIn("Anyone the page is shared with can write answers; pages are private by default", text)
 
     def test_reference_documents_the_rows_and_privacy(self):
-        text = " ".join((REPO / "plugin" / "reference" / "review-page.md").read_text().split())
+        text = " ".join((REPO / "plugin" / "reference" / "review-page-answers.md").read_text().split())
         for needle in ('collection: "proofs-answers"', "| `updated_at` |", "| `page_version`, `page` |",
                        "--answers .proofs/pages/<name>.html --rows", "never pass `capabilities: {}`",
                        "Pages are private by default"):
@@ -661,7 +662,7 @@ class SendToClaudeGuidance(unittest.TestCase):
         self.assertIn("**A paste or a send updates the page first, before any other work.**", text)
 
     def test_reference_documents_states_and_limits(self):
-        text = " ".join((REPO / "plugin" / "reference" / "review-page.md").read_text().split())
+        text = " ".join((REPO / "plugin" / "reference" / "review-page-answers.md").read_text().split())
         for needle in ("## Send to Claude", "This page's Claude session isn't listening; use Copy",
                        "Only editors can send; use Copy", "Not available here; use Copy",
                        "Allow commenting when asked, then tap again", "Nothing was sent; use Copy.",
@@ -974,7 +975,7 @@ class BrandKept(unittest.TestCase):
 
     def test_inventory_marks_brand_rows(self):
         self.assertIn('`"brand": true`', self.step("3."))
-        doc = " ".join((REPO / "plugin" / "reference" / "review-page.md").read_text().split())
+        doc = " ".join((REPO / "plugin" / "reference" / "review-page-review.md").read_text().split())
         self.assertIn("`brand`", doc)
         self.assertIn("Brand", doc)
 
@@ -1188,7 +1189,7 @@ class RefineGuidance(unittest.TestCase):
         self.assertIn("<name>-<state>-snapshot.html", text)
         self.assertIn("<name>-default-snapshot.html", text)
         self.assertNotRegex(text, r"<name>-snapshot\.html")
-        ref = " ".join((REPO / "plugin" / "reference" / "review-page.md").read_text().split())
+        ref = " ".join("\n".join((REPO / "plugin" / "reference" / f).read_text() for f in REVIEW_PAGE_DOCS).split())
         self.assertNotRegex(ref, r"<name>-snapshot\.html")
 
     def test_refine_flow_is_in_order(self):
@@ -1279,7 +1280,7 @@ class AcceptanceRunGuidance(unittest.TestCase):
         return " ".join((REPO / "plugin" / "skills" / name / "SKILL.md").read_text().split())
 
     def ref(self):
-        return " ".join((REPO / "plugin" / "reference" / "review-page.md").read_text().split())
+        return " ".join("\n".join((REPO / "plugin" / "reference" / f).read_text() for f in REVIEW_PAGE_DOCS).split())
 
     def test_url_is_the_server_root(self):
         self.assertIn("**`--url` is the server's root**", self.skill())

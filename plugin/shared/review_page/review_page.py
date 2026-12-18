@@ -16,7 +16,8 @@ article-copy-edit, photo-picker, style-guide), "questions" (a standalone questio
 or QA checklist page), "session" (working-log's session page: questions, checks,
 log and decided on one URL), "log" (a log-only page) and "settings" (the settings
 page, from `shared/settings.py --spec`). The spec format is documented
-in reference/review-page.md at the plugin root. Python 3 stdlib only; node is
+in reference/review-page.md (with review-page-review.md and
+review-page-answers.md) at the plugin root. Python 3 stdlib only; node is
 needed for --check, --smoke, --match-preview and --crops, Playwright only for --smoke,
 --match-preview and --crops.
 """
@@ -1471,7 +1472,7 @@ def review_item(it, dec, colors):
 
 # ------------------------------------------------------------------- refine
 #
-# design-review's Refine mode (reference/review-page.md, "Refine items"): one item of
+# design-review's Refine mode (reference/review-page-review.md, "Refine items"): one item of
 # "kind": "refine" holds a base (the capture's static snapshot of the page) and 1 to 8
 # changes. Each change is its own card, decision and export line; the combined preview
 # shows the base in two iframes (1280 and 390), each carrying every change's CSS scoped
@@ -2111,7 +2112,7 @@ def refine_entry(it, sec, ctx):
 
 # ------------------------------------------------------------------ compare
 #
-# design-review's rating step (reference/review-page.md, "Compare items"): after the picks are
+# design-review's rating step (reference/review-page-review.md, "Compare items"): after the picks are
 # built, one item of "kind": "compare" shows the original page and the built one in still frames
 # at 1280 and 390, with one toggle that switches both, and asks whether the reader likes the
 # build less, the same or more. The answer is an ordinary item answer (Copy, the page's database,

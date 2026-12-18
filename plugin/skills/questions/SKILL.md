@@ -1,6 +1,6 @@
 ---
 name: questions
-version: 1.4.0
+version: 1.4.1
 allowed-tools:
   - Read(/${CLAUDE_PLUGIN_ROOT}/**)
   - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/shared/review_page/review_page.py *)
@@ -53,7 +53,7 @@ anything comes before the open questions.
 
 **Needs the whole plugin.** This skill reads shared files at `../../reference/` and `../../shared/`, relative to its folder. If they are missing, the skill was copied on its own: install the whole plugin (`/plugin install proofs@proofs`) rather than recreating them.
 
-Read `../../reference/review-page.md` first. Do not hand-write the page's JavaScript.
+Read `../../reference/review-page.md` and `review-page-answers.md` first. Do not hand-write the page's JavaScript.
 
 - **On the session page:** the `questions` list in working-log's session spec
   (`"mode": "session"`).
@@ -140,7 +140,7 @@ same `Q` blocks arrive under `--- Questions ---` inside working-log's export.
 
 A question with `options: []` and a `notes_label` is a text-box question: what the reader types is the answer, and it exports as `-> <text>`.
 
-**Read answers from the page first.** A published page saves every answer in its own database when you publish it with `capabilities: {"db": {}, "comments": {}}` (a republish that leaves `capabilities` out keeps both; the first publish of an older page must name both, and never pass `{}`). Before you ask for a paste, and whenever the user says they answered, read them: `ArtifactData` `list` of `proofs-answers` with `out_dir`, then `review_page.py --answers <page> --rows <out_dir>` prints the same text as the Copy export. The database comes first and a pasted export second; if they differ, the newer (`updated_at` against the export's stamp) wins, and say so. Anyone the page is shared with can write answers; pages are private by default. Details: "Answers without Copy" in `../../reference/review-page.md`. The page's bar says **Saved**, **Saving…** or **Not saved yet**; if the user says it shows Not saved yet, ask for the Copy export, which always has everything.
+**Read answers from the page first.** A published page saves every answer in its own database when you publish it with `capabilities: {"db": {}, "comments": {}}` (a republish that leaves `capabilities` out keeps both; the first publish of an older page must name both, and never pass `{}`). Before you ask for a paste, and whenever the user says they answered, read them: `ArtifactData` `list` of `proofs-answers` with `out_dir`, then `review_page.py --answers <page> --rows <out_dir>` prints the same text as the Copy export. The database comes first and a pasted export second; if they differ, the newer (`updated_at` against the export's stamp) wins, and say so. Anyone the page is shared with can write answers; pages are private by default. Details: "Answers without Copy" in `../../reference/review-page-answers.md`. The page's bar says **Saved**, **Saving…** or **Not saved yet**; if the user says it shows Not saved yet, ask for the Copy export, which always has everything.
 
 ## Sent to Claude: what the session does
 

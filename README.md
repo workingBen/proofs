@@ -189,6 +189,28 @@ Every Proofs setting (the port, the spend cap, where pages go, the text and tap 
 - **Every key, its default and range:** [`plugin/reference/settings.md`](plugin/reference/settings.md).
 - **Checks stay fixed.** The text and tap floors can only go up, and no setting turns a check off.
 
+## What it costs Claude
+
+Proofs adds no tools. Every session carries only the 13 skill descriptions, about 1,000 tokens, so Claude knows when to reach for one. A skill's own instructions load only when it runs, and its reference files load only when it reads them.
+
+| Skill | Its instructions | Reference files it may read | Most per use |
+| --- | --- | --- | --- |
+| design-review | 15,100 | 21,700 | 36,800 |
+| working-log | 5,600 | 14,600 | 20,200 |
+| style-guide | 4,200 | 14,600 | 18,800 |
+| article-copy-edit | 3,700 | 14,600 | 18,300 |
+| settings | 1,500 | 16,600 | 18,100 |
+| questions | 3,100 | 14,600 | 17,700 |
+| photo-picker | 2,600 | 14,600 | 17,300 |
+| qa-checklist | 2,200 | 14,600 | 16,800 |
+| pr-qa | 11,400 | 2,400 | 13,800 |
+| review-cycle | 5,800 | 2,400 | 8,200 |
+| visual-qa | 3,900 | 1,300 | 5,300 |
+| todos | 3,300 | 1,300 | 4,600 |
+| changelog | 2,700 | 700 | 3,400 |
+
+Tokens, estimated as characters ÷ 4 and rounded to the nearest hundred, for version 1.12.1. This counts the text Claude reads to learn how to run a skill. The pages themselves are built by helper scripts, so their HTML never enters Claude's context, but the screenshots and summaries Claude opens while it works are extra. Most of the reference cost is one shared file, `review-page.md`, which is next to be trimmed.
+
 ## What runs automatically
 
 One hook, and it is off until you turn it on. At the start of each session (a `SessionStart` hook in `hooks/hooks.json`), it tells Claude how many pull requests are open in the current repo and lists them oldest first with their age, so an unreviewed one cannot sit forgotten.

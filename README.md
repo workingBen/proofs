@@ -195,21 +195,21 @@ Proofs adds no tools. Every session carries only the 13 skill descriptions, abou
 
 | Skill | Its instructions | Reference files it may read | Most per use |
 | --- | --- | --- | --- |
-| design-review | 15,100 | 21,700 | 36,800 |
-| working-log | 5,600 | 14,600 | 20,200 |
-| style-guide | 4,200 | 14,600 | 18,800 |
-| article-copy-edit | 3,700 | 14,600 | 18,300 |
-| settings | 1,500 | 16,600 | 18,100 |
-| questions | 3,100 | 14,600 | 17,700 |
-| photo-picker | 2,600 | 14,600 | 17,300 |
-| qa-checklist | 2,200 | 14,600 | 16,800 |
+| design-review | 15,100 | 21,900 | 37,000 |
+| style-guide | 4,200 | 14,800 | 19,000 |
+| article-copy-edit | 3,700 | 14,800 | 18,500 |
+| photo-picker | 2,700 | 14,800 | 17,400 |
+| working-log | 5,600 | 8,700 | 14,300 |
 | pr-qa | 11,400 | 2,400 | 13,800 |
+| settings | 1,500 | 10,700 | 12,200 |
+| questions | 3,100 | 8,700 | 11,800 |
+| qa-checklist | 2,200 | 8,700 | 10,800 |
 | review-cycle | 5,800 | 2,400 | 8,200 |
 | visual-qa | 3,900 | 1,300 | 5,300 |
 | todos | 3,300 | 1,300 | 4,600 |
 | changelog | 2,700 | 700 | 3,400 |
 
-Tokens, estimated as characters ÷ 4 and rounded to the nearest hundred, for version 1.12.1. This counts the text Claude reads to learn how to run a skill. The pages themselves are built by helper scripts, so their HTML never enters Claude's context, but the screenshots and summaries Claude opens while it works are extra. Most of the reference cost is one shared file, `review-page.md`, which is next to be trimmed.
+Tokens, estimated as characters ÷ 4 and rounded to the nearest hundred, for version 1.12.2. This counts the text Claude reads to learn how to run a skill. The pages themselves are built by helper scripts, so their HTML never enters Claude's context, but the screenshots and summaries Claude opens while it works are extra. Most of the reference cost is the review page builder's reference, in three files: every page skill reads the core, `review-page.md`; skills that publish a page taking answers add `review-page-answers.md`; only the four review skills add `review-page-review.md`.
 
 ## What runs automatically
 

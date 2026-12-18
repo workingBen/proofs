@@ -1,6 +1,6 @@
 ---
 name: settings
-version: 1.0.0
+version: 1.0.1
 allowed-tools:
   - Read(/${CLAUDE_PLUGIN_ROOT}/**)
   - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/shared/review_page/review_page.py *)
@@ -17,7 +17,8 @@ and you write them to the right settings file.
 **Needs the whole plugin.** This skill reads shared files at `../../reference/` and `../../shared/`, relative to its folder. If they are missing, the skill was copied on its own: install the whole plugin (`/plugin install proofs@proofs`) rather than recreating them.
 
 Every setting, its default, range and file: `../../reference/settings.md`. The page's
-layout and database rows: "`settings` mode" in `../../reference/review-page.md`.
+layout and database rows: "`settings` mode" in `../../reference/review-page.md`; Send to Claude
+and the database: `../../reference/review-page-answers.md`.
 
 **Rules that never bend.**
 

@@ -4,11 +4,11 @@ The checklist design-review's critic scores every mockup option against, after t
 
 **Who judges.** In an interactive session a separate helper with a fresh context judges; give it this file, the request, the current page's screenshots at 1280 and 390, each option's screenshots at the same widths, the section's captured elements, each option's inventory, the style guide's path (or, when there is none, the site's CSS tokens: colors, fonts, type sizes, radius and spacing), the profile when there is one, and the `--smoke` output, but not the designer's reasoning, so it judges what it sees. In `claude -p`, where a helper may not be available, the session checks its own work: after the build, go through this file criterion by criterion as a fresh checklist, not from memory. Either way, set `judged_by` on the item (`helper` or `self`) so the page says which one judged.
 
-**Score the current page first.** Before any option, score the current page's section on the same six criteria and write them into the item as `before_scores` (format: `review-page.md`); the page shows them as a "Current page" row above the options. That is the baseline: an option that does not beat it has not answered the request (the bar, below).
+**Score the current page first.** Before any option, score the current page's section on the same six criteria and write them into the item as `before_scores` (format: `review-page-review.md`); the page shows them as a "Current page" row above the options. That is the baseline: an option that does not beat it has not answered the request (the bar, below).
 
 **How to score.** Each criterion is a whole number from 1 to 5. The anchors below say what **1**, **3** and **5** look like; 2 and 4 sit between them. Look at the screenshot before reading the option's note, and score what is on the screen, not what the note says it does. Judge against the request and the current page, not an ideal page. Give a 5 only when you can name what you saw that earns it. A critic that scores every option 4 or 5 is not working: the scores must be able to fail an option, and the reader sees them.
 
-Write the scores into the spec as `"scores": {"hierarchy": 4, "action": 5, "fold": 3, "grouping": 4, "fit": 5, "care": 5}` on each variant (format: `review-page.md`). For every score of 3 or below, put the reason in one plain line in the option's note.
+Write the scores into the spec as `"scores": {"hierarchy": 4, "action": 5, "fold": 3, "grouping": 4, "fit": 5, "care": 5}` on each variant (format: `review-page-review.md`). For every score of 3 or below, put the reason in one plain line in the option's note.
 
 ## The six criteria
 

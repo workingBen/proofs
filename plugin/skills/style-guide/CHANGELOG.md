@@ -1,5 +1,6 @@
 # Changelog
 
+- **1.8.7** (2026-12-17): Reads the review page builder's reference as three files (`review-page.md` core, `review-page-review.md`, `review-page-answers.md`). Same words, split so skills without review items load less.
 - **1.8.6** (2026-11-27): Follow-up rounds: decided items go in the spec's `decided` list, folded at the bottom (instead of `after_html`), and each round sets `project.round`; an answer saved on last round's version of an item no longer pre-fills it.
 - **1.8.5** (2026-11-26): Reads its numbers and paths from the Proofs settings (`settings.py --print`) instead of fixed values; the defaults are unchanged.
 - **1.8.4** (2026-11-24): When the guide is done, the skill tells the user that design-review uses it, together with an optional `docs/design-profile.md`.

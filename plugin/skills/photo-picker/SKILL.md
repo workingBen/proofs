@@ -1,6 +1,6 @@
 ---
 name: photo-picker
-version: 1.3.5
+version: 1.3.6
 allowed-tools:
   - Read(/${CLAUDE_PLUGIN_ROOT}/**)
   - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/shared/review_page/review_page.py *)
@@ -42,7 +42,7 @@ A slot is one spot in the content that needs a photo: a section, a topic, a mood
 
 **Needs the whole plugin.** This skill reads shared files at `../../reference/` and `../../shared/`, relative to its folder. If they are missing, the skill was copied on its own: install the whole plugin (`/plugin install proofs@proofs`) rather than recreating them.
 
-Write the content; the builder writes the page. Read `../../reference/review-page.md` first: it documents the spec and the command, `python3 ${CLAUDE_PLUGIN_ROOT}/shared/review_page/review_page.py .proofs/photo-picker/spec.json --out .proofs/pages/<picker-name>.html`, with `"decisions": "photo-picker"`. Do not hand-write the page's JavaScript. Follow any design guidance your environment provides for published pages first; utilitarian-but-polished, same as the other two tools. Fill `project` with `name`, `session` and `repo`, taking the session name the way the `working-log` skill does (the session's own name, else one named for the work, kept for the life of the page): the page's header shows the proofs mark, this skill's name, the project and the session, so the user can match the page to its session at a glance.
+Write the content; the builder writes the page. Read `../../reference/review-page.md`, `review-page-review.md` and `review-page-answers.md` first: it documents the spec and the command, `python3 ${CLAUDE_PLUGIN_ROOT}/shared/review_page/review_page.py .proofs/photo-picker/spec.json --out .proofs/pages/<picker-name>.html`, with `"decisions": "photo-picker"`. Do not hand-write the page's JavaScript. Follow any design guidance your environment provides for published pages first; utilitarian-but-polished, same as the other two tools. Fill `project` with `name`, `session` and `repo`, taking the session name the way the `working-log` skill does (the session's own name, else one named for the work, kept for the life of the page): the page's header shows the proofs mark, this skill's name, the project and the session, so the user can match the page to its session at a glance.
 
 - Reuse the target page's own design system (palette, type) where one exists, in the spec's `css`.
 - **One item per slot:** `label` (slot title), `location` (what it illustrates), and the candidates as `variants`, each with `name` (a short subject, exported after the option letter), the image, and `note_html` giving its source, framing rationale, and "Already on site" where it is reused. Option labels are A/B/C. Use plain text labels or monochrome line icons, never emoji.
@@ -75,7 +75,7 @@ Rebuild, verify and commit per the project's normal workflow.
 
 ### 5. Follow-up rounds on `REVISE` items
 
-Identical pattern to the other two tools: scope the new Artifact to only the still-open slots, carry the prior round's rejected candidates forward on each card (labeled "Round 1") alongside newly-sourced candidates ("Round 2"), rebuild and republish to the same URL, and re-run the full verification (including the image load check) before every republish. Slots settled in an earlier round go in the spec's `decided` list, which the builder folds at the bottom under the open ones, and each round sets `project.round`; an answer saved on last round's version of a card never pre-fills it, and the same round reloaded keeps every answer (`../../reference/review-page.md`, "Follow-up rounds").
+Identical pattern to the other two tools: scope the new Artifact to only the still-open slots, carry the prior round's rejected candidates forward on each card (labeled "Round 1") alongside newly-sourced candidates ("Round 2"), rebuild and republish to the same URL, and re-run the full verification (including the image load check) before every republish. Slots settled in an earlier round go in the spec's `decided` list, which the builder folds at the bottom under the open ones, and each round sets `project.round`; an answer saved on last round's version of a card never pre-fills it, and the same round reloaded keeps every answer (`../../reference/review-page-review.md`, "Follow-up rounds").
 
 ## Worked example
 

@@ -10,7 +10,7 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "shared"))
+sys.path.insert(0, str(REPO / "plugin" / "shared"))
 import allow_block  # noqa: E402
 
 _loader = importlib.machinery.SourceFileLoader("check_skills", str(REPO / "bin" / "check-skills"))
@@ -26,7 +26,7 @@ NO_MARKER_RULES = allow_block.STACK_RULES["node"] + allow_block.PROJECT_RULES
 
 
 def skill_files():
-    return sorted((REPO / "skills").glob("*/SKILL.md"))
+    return sorted((REPO / "plugin" / "skills").glob("*/SKILL.md"))
 
 
 def declared_scripts():
@@ -324,7 +324,7 @@ class AllowBlockTest(unittest.TestCase):
         if config_dir:
             env["CLAUDE_CONFIG_DIR"] = config_dir
         with tempfile.TemporaryDirectory() as empty:
-            return subprocess.run([sys.executable, str(REPO / "shared" / "allow_block.py"), *args],
+            return subprocess.run([sys.executable, str(REPO / "plugin" / "shared" / "allow_block.py"), *args],
                                   capture_output=True, text=True, env=env, cwd=cwd or empty)
 
     def _known(self, config, marketplaces):
@@ -452,7 +452,7 @@ class StackRulesTest(unittest.TestCase):
     def _cli(self, cwd, *args, home="/opt/claude-home"):
         env = {k: v for k, v in os.environ.items() if k != "CLAUDE_CONFIG_DIR"}
         env["HOME"] = home
-        return subprocess.run([sys.executable, str(REPO / "shared" / "allow_block.py"), *args],
+        return subprocess.run([sys.executable, str(REPO / "plugin" / "shared" / "allow_block.py"), *args],
                               capture_output=True, text=True, env=env, cwd=cwd)
 
     def _allow(self, cwd, *args):

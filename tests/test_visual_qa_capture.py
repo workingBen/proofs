@@ -14,12 +14,12 @@ import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CAPTURE = ROOT / "skills" / "visual-qa" / "scripts" / "capture.cjs"
+CAPTURE = ROOT / "plugin" / "skills" / "visual-qa" / "scripts" / "capture.cjs"
 NODE = shutil.which("node")
 FIXTURES = ROOT / "tests" / "fixtures" / "capture"
-SNAPSHOT = ROOT / "skills" / "visual-qa" / "scripts" / "snapshot.cjs"
-FIDELITY_JS = ROOT / "shared" / "review_page" / "fidelity.cjs"
-FINDINGS = ROOT / "skills" / "pr-qa" / "scripts" / "pr_qa_findings.py"
+SNAPSHOT = ROOT / "plugin" / "skills" / "visual-qa" / "scripts" / "snapshot.cjs"
+FIDELITY_JS = ROOT / "plugin" / "shared" / "review_page" / "fidelity.cjs"
+FINDINGS = ROOT / "plugin" / "skills" / "pr-qa" / "scripts" / "pr_qa_findings.py"
 FLAG = "--disable-features=MacAppCodeSignClone"
 
 # A stand-in for Playwright: chromium.launch records its options, then throws each
@@ -902,8 +902,8 @@ module.exports = { chromium: { launch: async () => ({ close: async () => {},
     def test_how_to_has_no_env_prefix(self):
         import re
         line = "npm install --prefix ~/.cache/proofs-playwright playwright@1.61.1"
-        for path in (ROOT / "shared" / "review_page" / "launch.cjs", ROOT / "shared" / "review_page" / "review_page.py",
-                     ROOT / "reference" / "review-page.md"):
+        for path in (ROOT / "plugin" / "shared" / "review_page" / "launch.cjs", ROOT / "plugin" / "shared" / "review_page" / "review_page.py",
+                     ROOT / "plugin" / "reference" / "review-page.md"):
             text = path.read_text()
             self.assertIn(line, text, path)
             self.assertNotIn("PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD", text, path)
@@ -1098,8 +1098,8 @@ class LogoCrop(unittest.TestCase):
 SNAPSHOT_SHOT = r"""
 const path = require('path');
 const [root, html, shot, captured, width] = process.argv.slice(1);  // node -e: no script path in argv
-const { launchChromium } = require(path.join(root, 'shared', 'review_page', 'launch.cjs'));
-const { compareShots, FIDELITY } = require(path.join(root, 'shared', 'review_page', 'fidelity.cjs'));
+const { launchChromium } = require(path.join(root, 'plugin', 'shared', 'review_page', 'launch.cjs'));
+const { compareShots, FIDELITY } = require(path.join(root, 'plugin', 'shared', 'review_page', 'fidelity.cjs'));
 const { chromium } = require(process.env.PROOFS_PLAYWRIGHT);
 (async () => {
   const browser = await launchChromium(chromium, process.env);
@@ -1230,7 +1230,7 @@ class Snapshot(unittest.TestCase):
 const path = require('path');
 const [snapshotJs, root, url, outDir] = process.argv.slice(1);  // node -e: no script path in argv
 const { snapshotPage } = require(snapshotJs);
-const { launchChromium } = require(path.join(root, 'shared', 'review_page', 'launch.cjs'));
+const { launchChromium } = require(path.join(root, 'plugin', 'shared', 'review_page', 'launch.cjs'));
 const { chromium } = require(process.env.PROOFS_PLAYWRIGHT);
 (async () => {
   const browser = await launchChromium(chromium, process.env);
@@ -1260,7 +1260,7 @@ const { chromium } = require(process.env.PROOFS_PLAYWRIGHT);
 const path = require('path');
 const [snapshotJs, root, url, outDir] = process.argv.slice(1);  // node -e: no script path in argv
 const { snapshotPage } = require(snapshotJs);
-const { launchChromium } = require(path.join(root, 'shared', 'review_page', 'launch.cjs'));
+const { launchChromium } = require(path.join(root, 'plugin', 'shared', 'review_page', 'launch.cjs'));
 const { chromium } = require(process.env.PROOFS_PLAYWRIGHT);
 (async () => {
   const browser = await launchChromium(chromium, process.env);

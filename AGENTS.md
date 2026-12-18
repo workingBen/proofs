@@ -18,11 +18,12 @@ Proofs is a Claude Code plugin of 13 skills. Each skill builds a review page (de
 
 ## Layout
 
-- `skills/<name>/SKILL.md` holds one skill; its `CHANGELOG.md` lists its versions.
-- `shared/` holds the helpers the skills call (review page, capture, settings).
-- `reference/` holds the docs that skills link to.
-- `hooks/hooks.json` holds the plugin hooks.
-- `.claude-plugin/` holds `plugin.json` and `marketplace.json`.
+- `plugin/` is the plugin itself, the only folder submitted to the Claude plugin directory. Its layout is what an installed copy looks like, and `${CLAUDE_PLUGIN_ROOT}` points at it.
+- `plugin/skills/<name>/SKILL.md` holds one skill; its `CHANGELOG.md` lists its versions.
+- `plugin/shared/` holds the helpers the skills call (review page, capture, settings).
+- `plugin/reference/` holds the docs that skills link to.
+- `plugin/hooks/hooks.json` holds the plugin hooks.
+- `plugin/.claude-plugin/` holds `plugin.json` and the icon; the repo-root `.claude-plugin/marketplace.json` lists the plugin with `"source": "./plugin"`.
 - `tests/` holds the unit tests, `evals/` the trigger evals, `docs/` and `site-src/` the showcase site.
 
 ## Conventions
@@ -38,6 +39,6 @@ Proofs is a Claude Code plugin of 13 skills. Each skill builds a review page (de
 
 - Branch from the latest `main` and keep one concern per PR.
 - Run the unit tests and `bin/check-skills` before opening a PR.
-- Let the pre-commit hook bump `.claude-plugin/plugin.json` when files under `skills/`, `shared/`, `reference/` or `hooks/` change.
+- Let the pre-commit hook bump `plugin/.claude-plugin/plugin.json` when files under `plugin/skills/`, `plugin/shared/`, `plugin/reference/` or `plugin/hooks/` change.
 - CI runs the tests on request (Actions, Run workflow) and weekly, not on every push.
 - Leave changes to `AGENTS.md`, `CLAUDE.md` and `.claude/` for the code owner to review.

@@ -1,7 +1,7 @@
 ---
 name: changelog
 version: 1.3.4
-description: Use when the user wants a signed-in changelog page for their app (or one per sub-app) backed by markdown files, and at the end of any session that shipped something a user would notice, to add a dated entry. Differs from todos; it records what shipped, not open work.
+description: "Use when the user wants a signed-in changelog page for their app (or one per sub-app) backed by markdown files, and at the end of any session that shipped something a user would notice, to add a dated entry. Differs from todos; it records what shipped, not open work."
 ---
 
 # Changelog Skill

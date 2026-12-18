@@ -13,8 +13,8 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "shared"))
-sys.path.insert(0, str(REPO / "shared" / "review_page"))
+sys.path.insert(0, str(REPO / "plugin" / "shared"))
+sys.path.insert(0, str(REPO / "plugin" / "shared" / "review_page"))
 import allow_block  # noqa: E402
 
 _loader = importlib.machinery.SourceFileLoader("check_skills", str(REPO / "bin" / "check-skills"))
@@ -56,7 +56,7 @@ def substitute(line):
 
 def example_commands():
     """(file, command) for every example command line in a fenced block, continuations joined."""
-    files = sorted((REPO / "skills").glob("*/SKILL.md")) + sorted((REPO / "reference").glob("*.md"))
+    files = sorted((REPO / "plugin" / "skills").glob("*/SKILL.md")) + sorted((REPO / "plugin" / "reference").glob("*.md"))
     out = []
     for path in files:
         fence, pending = None, ""
@@ -184,7 +184,7 @@ class CommandFormsTest(unittest.TestCase):
 
     def test_helpers_print_install_lines_that_are_allowed(self):
         how_to_js = subprocess.run(
-            ["node", "-p", "require(%r).HOW_TO" % str(REPO / "shared" / "review_page" / "launch.cjs")],
+            ["node", "-p", "require(%r).HOW_TO" % str(REPO / "plugin" / "shared" / "review_page" / "launch.cjs")],
             capture_output=True, text=True)
         self.assertEqual(how_to_js.returncode, 0, how_to_js.stderr)
         import review_page  # noqa: E402

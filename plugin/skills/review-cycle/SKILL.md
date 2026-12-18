@@ -1,7 +1,7 @@
 ---
 name: review-cycle
 version: 1.13.3
-description: Use when the user opens a review session ("starting a review cycle", "let's do a review pass") and feeds a stream of bug reports and requests, often from a phone, to be triaged and handled without questions; fixes ship, design calls go to design-review, big features become to-dos. Not for a single one-off request.
+description: "Use when the user opens a review session (\"starting a review cycle\", \"let's do a review pass\") and feeds a stream of bug reports and requests, often from a phone, to be triaged and handled without questions; fixes ship, design calls go to design-review, big features become to-dos. Not for a single one-off request."
 ---
 
 # Review Cycle Tool

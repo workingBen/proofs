@@ -220,7 +220,7 @@ def main(argv=None):
     mpath = os.path.join(src, "manifest.json")
     if not os.path.isfile(mpath):
         die(f"no manifest.json in {src}")
-    skills = {d for d in os.listdir(os.path.join(REPO, "skills")) if os.path.isfile(os.path.join(REPO, "skills", d, "SKILL.md"))}
+    skills = {d for d in os.listdir(os.path.join(REPO, "plugin", "skills")) if os.path.isfile(os.path.join(REPO, "plugin", "skills", d, "SKILL.md"))}
     tool = magick()
 
     items = entries(json.load(open(mpath, encoding="utf-8")))

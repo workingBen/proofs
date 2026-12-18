@@ -4,7 +4,7 @@ version: 1.3.5
 allowed-tools:
   - Read(/${CLAUDE_PLUGIN_ROOT}/**)
   - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/shared/review_page/review_page.py *)
-description: Use when the user wants real photos found for an article or page and wants to pick from candidates before any is added, such as "find some photos for this" or "show me options for the hero image". Differs from design-review; it compares sourced, licensed photographs for one spot, not coded layouts, then uploads the winner.
+description: "Use when the user wants real photos found for an article or page and wants to pick from candidates before any is added, such as \"find some photos for this\" or \"show me options for the hero image\". Differs from design-review; it compares sourced, licensed photographs for one spot, not coded layouts, then uploads the winner."
 ---
 
 # Photo Picker Tool

@@ -9,10 +9,10 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO / "shared"))
+sys.path.insert(0, str(REPO / "plugin" / "shared"))
 import proofs_dir  # noqa: E402
 
-HELPER = str(REPO / "shared" / "capture" / "with_server.py")
+HELPER = str(REPO / "plugin" / "shared" / "capture" / "with_server.py")
 PY = shlex.quote(sys.executable)
 GIT_ENV = dict(os.environ, GIT_AUTHOR_NAME="t", GIT_COMMITTER_NAME="t",
                GIT_AUTHOR_EMAIL="", GIT_COMMITTER_EMAIL="")
@@ -112,9 +112,9 @@ class EnsureExcludedTest(unittest.TestCase):
 
     def test_review_page_under_proofs_leaves_repo_clean(self):
         repo = init_repo(self.root / "r")
-        spec = REPO / "shared" / "review_page" / "examples"
+        spec = REPO / "plugin" / "shared" / "review_page" / "examples"
         example = sorted(spec.glob("*.json"))[0]
-        r = subprocess.run([sys.executable, str(REPO / "shared" / "review_page" / "review_page.py"), str(example),
+        r = subprocess.run([sys.executable, str(REPO / "plugin" / "shared" / "review_page" / "review_page.py"), str(example),
                             "--out", str(repo / ".proofs" / "page.html"), "--no-check"],
                            cwd=repo, capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

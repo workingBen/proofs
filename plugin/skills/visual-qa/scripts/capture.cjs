@@ -1300,4 +1300,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { chooseBase, joinUrl, readPagesFile, PagesFileError, resolveTargets, resolveViewports, decodePng, VIEWPORTS };
+module.exports = { chooseBase, joinUrl, readPagesFile, PagesFileError, PageFailed, resolveTargets, resolveViewports, decodePng, VIEWPORTS, loadPlaywright, launchChromium, openPage, writePng };

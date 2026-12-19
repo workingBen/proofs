@@ -242,6 +242,7 @@ Example of the output; run the command above to get yours. `/YOUR/HOME` stands f
       "Read(~/.claude/plugins/cache/proofs/**)",
       "Skill(proofs:*)",
       "Bash(node /YOUR/HOME/.claude/plugins/cache/proofs/proofs/*/skills/visual-qa/scripts/capture.cjs *)",
+      "Bash(node /YOUR/HOME/.claude/plugins/cache/proofs/proofs/*/skills/visual-qa/scripts/print.cjs *)",
       "Bash(python3 /YOUR/HOME/.claude/plugins/cache/proofs/proofs/*/shared/review_page/review_page.py *)",
       "Bash(python3 /YOUR/HOME/.claude/plugins/cache/proofs/proofs/*/shared/settings.py --json)",
       "Bash(python3 /YOUR/HOME/.claude/plugins/cache/proofs/proofs/*/shared/settings.py --print)",

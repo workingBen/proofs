@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Print fixture</title>
+<style>
+  @page { size: Letter; margin: 0.6in; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0; }
+  section { padding: 8px 0; }
+  .tall { height: 9.2in; break-inside: avoid; background: #1e293b; color: #fff; }
+  .short { height: 0.6in; }
+  .next { break-before: page; }
+  .hide-in-print { }
+  @media print { .hide-in-print { display: none; } }
+</style>
+</head>
+<body>
+  <!-- Page 1: a short block, then a block too tall to fit below it, so page 1 is mostly empty. -->
+  <section class="short"><h1>Short opening</h1></section>
+  <section class="tall"><p>A tall block that cannot share a page with the opening.</p></section>
+  <section class="next"><h2>Last page</h2><p>Some closing text.</p>
+    <button type="button">Show more</button>
+    <button type="button" class="hide-in-print">Hidden on paper</button>
+    <input type="range" aria-label="Pick a month" min="1" max="12">
+  </section>
+</body>
+</html>

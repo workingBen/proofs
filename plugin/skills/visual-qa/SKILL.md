@@ -1,10 +1,11 @@
 ---
 name: visual-qa
-version: 1.5.0
+version: 1.6.0
 allowed-tools:
   - Read(/${CLAUDE_PLUGIN_ROOT}/**)
   - Bash(node ${CLAUDE_PLUGIN_ROOT}/skills/visual-qa/scripts/capture.cjs *)
-description: "Use when pointed at whole pages to find what is wrong with how they look, before saying any user-facing page is done, and when the user says a layout looks wrong, cramped, empty, too small or broken on a phone. Differs from design-review (options for a change already decided) and pr-qa (a PR's diff), since this finds the problems."
+  - Bash(node ${CLAUDE_PLUGIN_ROOT}/skills/visual-qa/scripts/print.cjs *)
+description: "Use when pointed at whole pages to find what is wrong with how they look, before saying any user-facing page is done, and when the user says a layout looks wrong, cramped, empty, too small, broken on a phone or bad when printed or saved as a PDF. Differs from design-review (options for a change already decided) and pr-qa (a PR's diff), since this finds the problems."
 ---
 
 # Visual QA → design fixes
@@ -109,6 +110,23 @@ A carousel that shows part of the next slide inside an `overflow: hidden` box ma
 
 Check the in-between widths (768 and 1024) for anything that changes at a breakpoint, such as
 charts and grids.
+
+## 3b. Print check (PDF)
+
+Run it when the page is meant to be printed or saved as a PDF (a report, invoice, guide, itinerary or résumé), when the user asks for a print or PDF check, or when a change touches `@media print` or `@page`. It takes the same pages file:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/skills/visual-qa/scripts/print.cjs .proofs/visual-qa/pages.json --out .proofs/visual-qa/print
+```
+
+Run it through `with_server.py` as in step 1 when the server is not already running. `--format A4` (or `Legal`) when the page sets no `@page` size; `--dpi 150` to read small type.
+
+- Each page × state is printed as Chrome's Print → Save as PDF does (print media, the page's `@page` size, backgrounds, lazy images loaded), each PDF page is drawn to `<page>-<state>-p-NN.png`, and the pages are laid out 12 to a contact sheet (`-sheet-N.png`), flagged pages outlined in red.
+- It flags pages that are blank or **mostly empty** (content ends above 45% of a page that is not the last: something was pushed to the next page) and **controls that print** (buttons, sliders, fields, players): on paper they do nothing.
+- Open every sheet yourself, then the flagged pages at full size, and look for what it cannot measure: a heading alone at the bottom of a page, a box, table row or figure split across pages, a caption parted from its figure, a site header or running header repeated on the cover, type too small to read on paper, links that print with no address.
+- Pages are drawn by `pdftoppm` (poppler) when installed, else on macOS by the bundled `pdf_pages.swift`. With neither, the summary says so: open the PDF with the Read tool (20 pages a call).
+- Fix print problems in print CSS only (`@media print`, `@page`): `break-inside: avoid` on boxes and figures, `break-after: avoid` on headings, `display: none` on controls, a printed value in place of a slider, `@page :first` to drop a running header from the cover. Then show that the screen did not change: capture the page at 1440, 1280 and 390 before and after and compare (`--compare`).
+- Each problem goes in the audit and the review like any other, with its page number and sheet as the BEFORE.
 
 ## 4. Write the audit
 

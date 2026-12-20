@@ -1,6 +1,6 @@
 ---
 name: pr-qa
-version: 1.9.10
+version: 1.9.11
 allowed-tools:
   - Read(/${CLAUDE_PLUGIN_ROOT}/**)
   - Bash(python3 ${CLAUDE_PLUGIN_ROOT}/skills/pr-qa/scripts/pr_qa_page.py *)
@@ -340,18 +340,9 @@ chromium.launch({ executablePath: "/ms-playwright/chromium-1234/chrome-linux64/c
 (The folder is wherever your Playwright keeps its browsers; `PLAYWRIGHT_BROWSERS_PATH`
 names it when it is set.)
 
-**Last resort, for a Linux machine with no browser at all: `setup-browser.sh` in this
-skill's folder.** It pulls `chromium-headless-shell` and its dependency closure from
-Debian's archives and needs no root. It stays because the skill is portable and the
-next environment may genuinely lack a browser.
-
-```bash
-source path/to/pr-qa/setup-browser.sh   # sets CHROME_BIN, LD_LIBRARY_PATH
-# MacAppCodeSignClone off: on a Mac, Google Chrome copies its whole app (~1.4 GB)
-# into a temp folder per launch and can leave it behind. Harmless elsewhere.
-"$CHROME_BIN" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
-  --disable-features=MacAppCodeSignClone --hide-scrollbars --screenshot=out.png --window-size=1440,900 "$URL"
-```
+**A machine with no browser at all:** install one with Playwright's own instructions
+(https://playwright.dev/docs/browsers), then capture as above. Proofs does not download
+or run a browser installer itself.
 
 **Two traps that cost real time**, both worth knowing before your first screenshot:
 `isMobile: true` rescales a page that overflows sideways, so `locator.screenshot()`

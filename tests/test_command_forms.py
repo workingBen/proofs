@@ -31,8 +31,6 @@ SHELL_FENCES = {"bash", "sh", "shell"}
 # uncovered command must fail the gate, not slip in here.
 EXPECTED_TO_ASK = {
     "ls /ms-playwright/": "pr-qa last-resort fallback, only when the launch fails, attended",
-    "source path/to/pr-qa/setup-browser.sh": "pr-qa Linux last-resort fallback, runs a script",
-    '"$CHROME_BIN"': "pr-qa Linux last-resort fallback, Chrome path from a variable",
     "python3 %s/skills/pr-qa/scripts/install_session_hook.py" % VERSION_ROOT: "keeps asking on purpose: edits .claude/settings.json",
 }
 FENCE = re.compile(r"^\s*```(\S*)\s*$")

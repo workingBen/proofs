@@ -180,14 +180,13 @@ class ReadmeInstall(unittest.TestCase):
 
 class ChromeLines(unittest.TestCase):
     def test_every_chrome_line_turns_off_code_sign_clone(self):
-        seen = 0
+        # pr-qa's direct Chrome command left with setup-browser.sh (1.9.11), so there may be
+        # none; any headless Chrome line a skill adds later must still carry the flag.
         for path in guidance_files():
             joined = re.sub(r"\\\n\s*", " ", path.read_text())
             for line in joined.splitlines():
                 if "--headless" in line:
-                    seen += 1
                     self.assertIn("--disable-features=MacAppCodeSignClone", line, f"{path.name}: {line[:80]}")
-        self.assertGreater(seen, 0)
 
 
 class PrQaGuidance(unittest.TestCase):

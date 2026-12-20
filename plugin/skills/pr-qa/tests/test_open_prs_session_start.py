@@ -255,8 +255,29 @@ class NeverBlocksTheSessionTest(unittest.TestCase):
         with open(os.path.join(root, "hooks", "hooks.json"), encoding="utf-8") as handle:
             cfg = json.load(handle)
         cmd = cfg["hooks"]["SessionStart"][0]["hooks"][0]["command"]
-        self.assertEqual(cmd, 'python3 "${CLAUDE_PLUGIN_ROOT}/skills/pr-qa/scripts/open_prs_session_start.py"')
+        # The directory accepts a hook only as a literal path to a plain shell script.
+        self.assertEqual(cmd, '"${CLAUDE_PLUGIN_ROOT}/hooks/session-start.sh"')
+        script = os.path.join(root, "hooks", "session-start.sh")
+        self.assertTrue(os.access(script, os.X_OK))
+        with open(script, encoding="utf-8") as handle:
+            body = handle.read()
+        self.assertIn('"$CLAUDE_PLUGIN_ROOT/skills/pr-qa/scripts/open_prs_session_start.py"', body)
+        for banned in ("$(", "`", "~", "<<", "*", "{"):
+            self.assertNotIn(banned, body.replace("#!/bin/sh", ""))
         self.assertTrue(os.path.exists(os.path.join(root, "skills", "pr-qa", "scripts", "open_prs_session_start.py")))
+
+    def test_hook_script_runs_the_reminder_and_stays_silent_when_off(self):
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {k: v for k, v in os.environ.items()
+                   if not k.startswith("PROOFS_") and k not in ("CLAUDE_CONFIG_DIR", "GITHUB_TOKEN", "GH_TOKEN")}
+            env["HOME"] = tmp
+            env["CLAUDE_PLUGIN_ROOT"] = root
+            r = subprocess.run([os.path.join(root, "hooks", "session-start.sh")], capture_output=True,
+                               text=True, timeout=30, env=env, cwd=tmp)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout, "")
+        self.assertNotIn("Traceback", r.stderr)
 
     def test_an_unreachable_github_is_silent(self):
         def blocked(*args, **kwargs):
